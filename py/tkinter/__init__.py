@@ -737,7 +737,12 @@ class Widget(Misc):
             elif k == 'textvariable':
                 if isinstance(v, Variable):
                     r['text'] = v.get()
-            elif k in ('command', 'variable', 'listvariable', 'image', 'validatecommand', 'invalidcommand', 'xscrollcommand', 'yscrollcommand', 'postcommand'):
+            elif k == 'image':
+                if isinstance(v, PhotoImage):
+                    r['img'] = v.name
+                elif not v:
+                    r['img'] = ''
+            elif k in ('command', 'variable', 'listvariable', 'validatecommand', 'invalidcommand', 'xscrollcommand', 'yscrollcommand', 'postcommand'):
                 continue
             elif isinstance(v, (int, float, str, bool)) or v is None:
                 r[k] = v
@@ -1369,12 +1374,82 @@ class OptionMenu(Widget):
             self._cmd(v)
 
 
+_IMG_N = [0]
+_IMGS = {}
+
+
+def _img_size(data):
+    """Розмір PNG / GIF / JPEG / BMP / WEBP з заголовка файлу."""
+    import struct
+    try:
+        if data[:8] == b'\x89PNG\r\n\x1a\n':
+            return struct.unpack('>II', data[16:24])
+        if data[:6] in (b'GIF87a', b'GIF89a'):
+            return struct.unpack('<HH', data[6:10])
+        if data[:2] == b'BM':
+            w, h = struct.unpack('<ii', data[18:26])
+            return w, abs(h)
+        if data[:4] == b'RIFF' and data[8:12] == b'WEBP':
+            if data[12:16] == b'VP8X':
+                return 1 + int.from_bytes(data[24:27], 'little'), 1 + int.from_bytes(data[27:30], 'little')
+            if data[12:16] == b'VP8 ':
+                w, h = struct.unpack('<HH', data[26:30])
+                return w & 0x3fff, h & 0x3fff
+        if data[:2] == b'\xff\xd8':
+            i = 2
+            while i < len(data):
+                if data[i] != 0xff:
+                    i += 1
+                    continue
+                m = data[i + 1]
+                if m in (0xc0, 0xc1, 0xc2):
+                    h, w = struct.unpack('>HH', data[i + 5:i + 9])
+                    return w, h
+                i += 2 + struct.unpack('>H', data[i + 2:i + 4])[0]
+    except Exception:
+        pass
+    return 0, 0
+
+
+_MIME = {'png': 'image/png', 'gif': 'image/gif', 'jpg': 'image/jpeg', 'jpeg': 'image/jpeg', 'bmp': 'image/bmp', 'webp': 'image/webp', 'svg': 'image/svg+xml'}
+
+
 class PhotoImage:
     def __init__(self, name=None, cnf={}, master=None, **kw):
+        _IMG_N[0] += 1
+        self.name = name or 'pyimage%d' % _IMG_N[0]
         self._w = int(kw.get('width', 0) or 0)
         self._h = int(kw.get('height', 0) or 0)
-        if kw.get('file'):
-            _B.out('Увага: зображення з файлів у браузері не завантажуються (%s). У Thonny цей код працюватиме.\n' % kw.get('file'), 'warn')
+        self._url = ''
+        f = kw.get('file')
+        data = kw.get('data')
+        if f:
+            try:
+                with open(str(f), 'rb') as fh:
+                    raw = fh.read()
+            except OSError:
+                raise TclError('couldn\'t open "%s": no such file or directory' % f)
+            ext = str(f).rsplit('.', 1)[-1].lower()
+            self._set(raw, _MIME.get(ext, 'image/png'))
+        elif data:
+            import base64
+            raw = data if isinstance(data, bytes) else base64.b64decode(data)
+            self._set(raw, 'image/gif' if raw[:3] == b'GIF' else 'image/png')
+        self._send()
+
+    def _set(self, raw, mime):
+        import base64
+        w, h = _img_size(raw)
+        self._iw, self._ih = w, h
+        if not self._w:
+            self._w = w
+        if not self._h:
+            self._h = h
+        self._url = 'data:%s;base64,%s' % (mime, base64.b64encode(raw).decode())
+
+    def _send(self):
+        _IMGS[self.name] = self
+        _B.send('img', k=self.name, u=self._url, w=self._w, h=self._h)
 
     def width(self):
         return self._w
@@ -1382,13 +1457,31 @@ class PhotoImage:
     def height(self):
         return self._h
 
-    def subsample(self, *a):
-        return self
+    def _copy(self, w, h):
+        im = PhotoImage.__new__(PhotoImage)
+        _IMG_N[0] += 1
+        im.name = 'pyimage%d' % _IMG_N[0]
+        im._url = self._url
+        im._w, im._h = max(1, int(w)), max(1, int(h))
+        im._send()
+        return im
 
-    zoom = subsample
+    def subsample(self, x, y=None):
+        y = x if y is None else y
+        return self._copy(self._w / max(1, x), self._h / max(1, y))
+
+    def zoom(self, x, y=None):
+        y = x if y is None else y
+        return self._copy(self._w * x, self._h * y)
+
+    def copy(self):
+        return self._copy(self._w, self._h)
 
     def put(self, *a, **k):
         pass
+
+    def __str__(self):
+        return self.name
 
 
 BitmapImage = PhotoImage
@@ -1433,7 +1526,10 @@ class Canvas(Widget):
                 continue
             elif k == 'dash':
                 o[k] = list(v) if isinstance(v, (list, tuple)) else [int(x) for x in str(v).split()] if str(v).strip() and str(v).replace(' ', '').isdigit() else [4, 4]
-            elif k in ('image', 'window'):
+            elif k == 'image':
+                if isinstance(v, PhotoImage):
+                    o['img'] = v.name
+            elif k == 'window':
                 continue
             elif isinstance(v, (int, float, str, bool)) or v is None:
                 o[k] = v
@@ -1473,7 +1569,6 @@ class Canvas(Widget):
         return self._create('text', args, kw)
 
     def create_image(self, *args, **kw):
-        kw.pop('image', None)
         return self._create('image', args, kw)
 
     def create_window(self, *args, **kw):
@@ -1629,6 +1724,13 @@ class Canvas(Widget):
             a = it['o'].get('anchor', 'center')
             x0 = x - w / 2 if a in ('center', 'n', 's') else (x if 'w' in a else x - w)
             y0 = y - h / 2 if a in ('center', 'e', 'w') else (y if 'n' in a else y - h)
+            return (int(x0), int(y0), int(x0 + w), int(y0 + h))
+        if t == 'image' and it['o'].get('img') in _IMGS:
+            im = _IMGS[it['o']['img']]
+            w, h = im._w, im._h
+            a = it['o'].get('anchor', 'center')
+            x0 = xy[0] - w / 2 if a in ('center', 'n', 's') else (xy[0] if 'w' in a else xy[0] - w)
+            y0 = xy[1] - h / 2 if a in ('center', 'e', 'w') else (xy[1] if 'n' in a else xy[1] - h)
             return (int(x0), int(y0), int(x0 + w), int(y0 + h))
         if t in ('image', 'window'):
             return (int(xy[0]), int(xy[1]), int(xy[0]), int(xy[1]))

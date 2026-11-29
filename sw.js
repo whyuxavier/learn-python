@@ -1,19 +1,20 @@
-/* Python з нуля — Service Worker: повна робота курсу без інтернету.
-   Сторінка курсу: спершу мережа (щоб після оновлення на GitHub учні одразу
+/* learn-python — Service Worker: редактор працює без інтернету.
+   Сторінка: спершу мережа (щоб після оновлення на GitHub учні одразу
    отримали нову версію), без мережі — збережена копія.
    Pyodide і шрифти: з кешу (їхні адреси містять версію й не змінюються). */
-const VERSION = '2026-11-26-grade2';
-// курси 8 і 9 класу на одному домені — у кожного свій кеш сторінки
+const VERSION = '2026-11-29-ide1';
+// редактор і курси на одному домені — у кожного свій кеш сторінки
 const SCOPE_ID = new URL(self.registration.scope).pathname.replace(/\W+/g, '');
 const SHELL = 'lp-shell-' + SCOPE_ID + '-' + VERSION;   // сторінка, маніфест, іконки
 const ASSETS = 'lp-assets';            // Pyodide, шрифти (переживають оновлення SW)
 const SHELL_FILES = [
   './',
   'style.css',
-  'lessons.js',
-  'script.js',
-  'snow.js',
-  'py/_lpbridge.py', 'py/_lp.py', 'py/turtle.py',
+  'core.js',
+  'engine.js',
+  'tasks.js',
+  'app.js',
+  'py/_lpbridge.py', 'py/_lp.py', 'py/_lpcheck.py', 'py/_lpide.py', 'py/turtle.py',
   'py/tkinter/__init__.py', 'py/tkinter/constants.py', 'py/tkinter/messagebox.py',
   'py/tkinter/simpledialog.py', 'py/tkinter/font.py', 'py/tkinter/filedialog.py',
   'py/tkinter/colorchooser.py', 'py/tkinter/ttk.py',
@@ -95,13 +96,13 @@ self.addEventListener('fetch', e => {
     e.respondWith(page(req, e));
     return;
   }
-  if (url.hostname === 'cdn.jsdelivr.net' || url.hostname.endsWith('cdnfonts.com')) {
+  if (url.hostname === 'cdn.jsdelivr.net' || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     e.respondWith(cacheFirst(req));
     return;
   }
   if (url.origin === location.origin && url.href.startsWith(self.registration.scope)) {
     if (url.pathname.endsWith('/sw.js')) return;
-    // код курсу (стилі, скрипт, модулі Python) — спершу мережа, щоб нова версія
+    // код редактора (стилі, скрипт, модулі Python) — спершу мережа, щоб нова версія
     // ніколи не змішувалась зі старою; без мережі — збережена копія
     if (/\.(css|js|py)$/.test(url.pathname)) e.respondWith(networkFirst(req, e));
     else e.respondWith(staleWhileRevalidate(req, e));

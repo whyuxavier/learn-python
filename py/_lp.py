@@ -88,6 +88,24 @@ def _local(frame, event, arg):
     return _local
 
 
+LAST = [None]          # глобальні змінні останнього запуску — для консолі >>>
+
+
+def _clear(d):
+    """Прибирає файли попереднього запуску (усі, крім службових)."""
+    for name in os.listdir(d):
+        path = os.path.join(d, name)
+        try:
+            if os.path.isdir(path):
+                if name != '__pycache__':
+                    _clear(path)
+                    os.rmdir(path)
+            else:
+                os.remove(path)
+        except OSError:
+            pass
+
+
 def run(payload):
     p = json.loads(str(payload))
     files = p['files']
@@ -96,12 +114,13 @@ def run(payload):
     B.reset()
     os.makedirs(workdir, exist_ok=True)
     USER.clear()
-    for name in os.listdir(workdir):
-        if name.endswith('.py'):
-            try:
-                os.remove(os.path.join(workdir, name))
-            except OSError:
-                pass
+    _clear(workdir)
+    import base64
+    for name, b64 in p.get('assets') or []:
+        path = os.path.join(workdir, name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'wb') as f:
+            f.write(base64.b64decode(b64))
     code = ''
     for name, src in files:
         path = os.path.join(workdir, name)
@@ -129,6 +148,7 @@ def run(payload):
     B._last_yield[0] = time.time()
     B.deadline = None if (B._run_sync and B.can_sync()) else time.time() + 12
     g = {'__name__': '__main__', '__builtins__': builtins, '__file__': main}
+    LAST[0] = g
     ok = True
     sys.settrace(_trace)
     try:

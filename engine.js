@@ -1,78 +1,5 @@
-/* Python з нуля — рушій курсу (однаковий для 8 і 9 класу).
-   Уроки, автоперевірка й налаштування класу — у lessons.js. Емулятор tkinter/turtle — у py/ */
-Object.entries(EXTRA).forEach(([i,o])=>Object.assign(LESSONS[+i],o));
-
-'use strict';
-/* ---------- стан і сховище ---------- */
-const K=COURSE.key;
-/* шкільний режим: прогрес у sessionStorage (зникає після закриття браузера) */
-const SKEY=K+'school';
-function keysOf(st){const a=[];try{for(let i=0;i<st.length;i++){const k=st.key(i);if(k&&k.startsWith(K)&&k!==SKEY)a.push(k)}}catch(e){}return a}
-function wipe(st){keysOf(st).forEach(k=>{try{st.removeItem(k)}catch(e){}})}
-const SCH=(()=>{try{
- const u=new URL(location.href),q=u.searchParams.get('school');
- if(q==='1'){localStorage.setItem(SKEY,'1');wipe(localStorage)}
- if(q==='0')localStorage.removeItem(SKEY);
- if(q!==null){u.searchParams.delete('school');history.replaceState(null,'',u.pathname+u.search+u.hash)}
- return localStorage.getItem(SKEY)==='1'}catch(e){return false}})();
-const ST=(()=>{try{return SCH?sessionStorage:localStorage}catch(e){return null}})();
-/* перенесення: раніше 8 і 9 клас були одним курсом (ключі lpy:, уроки 16–31) */
-(()=>{if(!COURSE.migrate)return;try{
- const L=localStorage;if(L.getItem(K+'mig'))return;
- const get=k=>{const v=L.getItem('lpy:'+k);return v===null?null:JSON.parse(v)};
- for(let i=16;i<32;i++)['code:','chk:'].forEach(p=>{const v=L.getItem('lpy:'+p+i);if(v!==null&&L.getItem(K+p+(i-16))===null)L.setItem(K+p+(i-16),v)});
- const d=get('done9')||get('done');if(Array.isArray(d))L.setItem(K+'done',JSON.stringify(d.filter(x=>x>=16).map(x=>x-16)));
- const c=Math.max(+get('cur9')||0,+get('cur')||0);if(c>=16)L.setItem(K+'cur',JSON.stringify(c-16));
- const t=get('ltab');if(t){const o={};Object.keys(t).forEach(i=>{if(+i>=16)o[i-16]=t[i]});L.setItem(K+'ltab',JSON.stringify(o))}
- ['themeC','name','ui','ac','started'].forEach(k=>{const v=L.getItem('lpy:'+k);if(v!==null&&L.getItem(K+k)===null)L.setItem(K+k,v)});
- L.setItem(K+'mig','1')}catch(e){}})();
-const store={
- get(k,d){try{const v=ST.getItem(K+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
- set(k,v){try{ST.setItem(K+k,JSON.stringify(v))}catch(e){}},
- del(k){try{ST.removeItem(K+k)}catch(e){}}
-};
-const N=LESSONS.length;
-/* у курсі 8 класу зберігаємо прогрес 9 класу зі спільного курсу, доки його не забере курс 9 класу */
-if(COURSE.g===8)try{const L=localStorage;if(L.getItem('lpy:done9')===null){const d=JSON.parse(L.getItem('lpy:done')||'[]');L.setItem('lpy:done9',JSON.stringify(Array.isArray(d)?d.filter(x=>x>=16):[]));L.setItem('lpy:cur9',L.getItem('lpy:cur')||'0')}}catch(e){}
-/* нова версія уроків: старий код, відмітки й прогрес стосувалися інших завдань — прибираємо їх */
-if(store.get('lv',1)!==(COURSE.ver||1)){try{keysOf(ST).forEach(k=>{if(/^(code|chk):|^(done|cur|ltab)$/.test(k.slice(K.length)))ST.removeItem(k)})}catch(e){}store.set('lv',COURSE.ver||1)}
-let cur=store.get('cur',0),done=store.get('done',[]).filter(i=>i>=0&&i<N),file=0;
-if(!(cur>=0&&cur<N))cur=0;
-const $=s=>document.querySelector(s);
-const ta=$('#ta'),gut=$('#gut'),hl=$('#hl'),eband=$('#eband');
-const ICON={moon:'<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',sun:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'};
-const CHECK='<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
-const STAR='<svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.3l1.1-6.2L3 9.7l6.2-.9z"/></svg>';
-const PLAY='<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M7 5v14l12-7z"/></svg>';
-const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-let tt;
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
-/* ---------- Піксельний сніг на головній (темна тема, з 20 листопада по 1 березня) ---------- */
-// Повертає рік початку зими (0 — не сезон снігу).
-function winterSeason(d){const m=d.getMonth(),day=d.getDate(),y=d.getFullYear();
- if(m===10&&day>=20||m===11)return y;if(m<=1||m===2&&day===1)return y-1;return 0}
-const WINTER=winterSeason(new Date());
-const snowBox=document.createElement('div');snowBox.id='snow';snowBox.hidden=true;document.body.prepend(snowBox);
-let snowCtl=null,snowState=0; // 0 — не завантажено, 1 — завантажується, 2 — готово, 3 — недоступно
-function snowSync(){
- const on=!!WINTER&&snowState!==3&&document.body.classList.contains('home')&&document.documentElement.dataset.theme==='dark'&&!!window.WebGL2RenderingContext;
- snowBox.hidden=!on;
- if(!on)return;
- if(snowState===2){snowCtl.wake();return}
- if(snowState===1)return;
- snowState=1;
- const s=document.createElement('script');s.src='snow.js';s.async=true;
- s.onload=()=>{try{snowCtl=window.PixelSnow&&PixelSnow.mount(snowBox,{color:'#e6ecff',density:.1,opacity:.75,dpr:document.documentElement.classList.contains('lite')?1:0})}catch(e){snowCtl=null}
-  snowState=snowCtl?2:3;if(!snowCtl)snowBox.remove();else snowSync()};
- s.onerror=()=>{snowState=3;snowBox.remove()};
- document.head.appendChild(s);
-}
-function setTheme(t,manual){document.documentElement.dataset.theme=t;$('#theme').innerHTML='<button type="button" data-t="light" aria-pressed="'+(t==='light')+'">'+ICON.sun+'Світла</button><button type="button" data-t="dark" aria-pressed="'+(t==='dark')+'">'+ICON.moon+'Темна</button>';if(manual)store.set('themeC',t);snowSync()}
-$('#theme').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.t!==document.documentElement.dataset.theme)setTheme(b.dataset.t,true)};
-// Темна тема — за замовчуванням; світла лише якщо учень сам її обрав (themeC).
-setTheme(store.get('themeC','dark')==='light'?'light':'dark');
-const numIn=i=>COURSE.zero?i:i+1;   // zero: курс починається з уроку 0 «Знайомство»
-
+/* Рушій виконання Python у браузері: підсвітка, підказки, консоль, Pyodide, вікна tkinter і turtle.
+   Перенесено з курсів «Python з нуля» (learn-python-7/8/9). */
 /* ---------- підсвітка Python ---------- */
 const E=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const Wp=(c,s)=>'<span class="'+c+'">'+E(s)+'</span>';
@@ -93,89 +20,6 @@ function hlPy(s){
   return E(m);
  });
 }
-
-/* ---------- файли уроку ---------- */
-const L=()=>LESSONS[cur];
-const codeKey=i=>'code:'+i;
-function starterFiles(i){
- const l=LESSONS[i];
- if(l.from!==undefined){const p=store.get(codeKey(l.from),null);if(p&&p.length&&p[0][1].trim())return JSON.parse(JSON.stringify(p))}
- return l.files?JSON.parse(JSON.stringify(l.files)):[[l.pgz?'game.py':'main.py',l.c||'']];
-}
-function getFiles(i){const v=store.get(codeKey(i),null);return (v&&v.length)?v:starterFiles(i)}
-let files=[];
-let shared=null;
-function saveFiles(){if(shared)return;store.set(codeKey(cur),files)}
-function curCode(){return files[file]?files[file][1]:''}
-
-/* ---------- редактор ---------- */
-let errLine=0;
-let gutKey='';
-function updateGutter(){
- let n=1;for(let i=ta.value.indexOf('\n');i>=0;i=ta.value.indexOf('\n',i+1))n++;
- if(gutKey!==n+':'+errLine){gutKey=n+':'+errLine;let s='';
-  for(let i=1;i<=n;i++)s+=(i===errLine?'<span class="er">'+i+'</span>':i)+'\n';
-  gut.innerHTML=s}
- sync();
- hl.innerHTML=hlPy(ta.value)+'\n';
-}
-function sync(){gut.scrollTop=ta.scrollTop;hl.scrollTop=ta.scrollTop;hl.scrollLeft=ta.scrollLeft;
- if(errLine){eband.style.display='block';eband.style.top=(10+(errLine-1)*21-ta.scrollTop)+'px'}else eband.style.display='none'}
-function setErr(line){errLine=line||0;updateGutter()}
-function renderTabs(){
- const l=L(),multi=l.multi||files.length>1;
- let h='';
- files.forEach((f,i)=>{h+='<button class="tab" role="tab" data-f="'+i+'" aria-selected="'+(i===file)+'">'+esc(f[0])+(multi&&i>0&&l.multi?'<span class="x" data-del="'+i+'" aria-label="Видалити файл" title="Видалити файл"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>':'')+'</button>'});
- if(l.multi)h+='<button class="tab" id="addf" aria-label="Новий файл" title="Новий файл">+</button>';
- $('#ftabs').innerHTML=multi?h:'';
-}
-function loadEditor(){
- try{AC.hide()}catch(e){}
- ta.value=curCode();errLine=0;updateGutter();ta.scrollTop=0;renderTabs();
- ta.setAttribute('aria-label','Код '+(files[file]?files[file][0]:''));
-}
-ta.addEventListener('scroll',sync);
-let saveT=0;
-ta.addEventListener('input',()=>{clearTimeout(chkT);chkT=setTimeout(()=>evalChecks(true),500);if(files[file])files[file][1]=ta.value;clearTimeout(saveT);saveT=setTimeout(saveFiles,300);errLine=0;updateGutter()});
-addEventListener('pagehide',()=>{if(saveT){clearTimeout(saveT);saveFiles()}});
-ta.addEventListener('keydown',e=>{
- if(AC.key(e))return;
- const s=ta.selectionStart,en=ta.selectionEnd,v=ta.value;
- if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();runCode();return}
- if(ta.readOnly)return;
- if(e.key==='Tab'){
-  e.preventDefault();
-  const ls=v.lastIndexOf('\n',s-1)+1;
-  if(s!==en&&v.slice(s,en).includes('\n')||e.shiftKey){
-   const le=v.indexOf('\n',en-(en>s&&v[en-1]==='\n'?1:0));const end=le<0?v.length:le;
-   const block=v.slice(ls,end);
-   const nb=e.shiftKey?block.replace(/^( {1,4}|\t)/gm,''):block.replace(/^/gm,'    ');
-   ta.setSelectionRange(ls,end);ins(nb);ta.setSelectionRange(ls,ls+nb.length);
-  }else ins('    ');
- }
- else if(e.key==='Enter'&&!e.isComposing){
-  e.preventDefault();
-  const ls=v.lastIndexOf('\n',s-1)+1,line=v.slice(ls,s);
-  let ind=line.match(/^\s*/)[0];
-  if(/:\s*(#.*)?$/.test(line))ind+='    ';
-  else if(/^\s*(return|break|continue|pass)\b/.test(line))ind=ind.slice(0,Math.max(0,ind.length-4));
-  ins('\n'+ind);
- }
- else if(e.key==='Backspace'&&s===en&&s>0){
-  const ls=v.lastIndexOf('\n',s-1)+1,before=v.slice(ls,s);
-  if(before.length&&/^ +$/.test(before)&&before.length%4===0){e.preventDefault();ta.setSelectionRange(s-4,s);ins('')}
- }
- else if((e.ctrlKey||e.metaKey)&&e.key==='/'){
-  e.preventDefault();
-  const ls=v.lastIndexOf('\n',s-1)+1,le=v.indexOf('\n',en);const end=le<0?v.length:le;
-  const block=v.slice(ls,end),lines=block.split('\n');
-  const all=lines.every(x=>!x.trim()||/^\s*#/.test(x));
-  const nb=lines.map(x=>!x.trim()?x:all?x.replace(/^(\s*)# ?/,'$1'):x.replace(/^(\s*)/,'$1# ')).join('\n');
-  ta.setSelectionRange(ls,end);ins(nb);ta.setSelectionRange(ls,ls+nb.length);
- }
-});
-function ins(t){ta.focus();if(!document.execCommand||!document.execCommand('insertText',false,t)){ta.setRangeText(t,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'))}}
-/* ---------- Підказки в редакторі ---------- */
 const AC=(()=>{
  // назва: 'параметри через | ; опис'. Параметр з … повторюється, з = — іменований.
  const P=o=>{const r={};for(const k in o){const [p,d]=o[k].split(' ; ');r[k]={p:p?p.split('|'):[],d:d||''}}return r};
@@ -327,12 +171,12 @@ const AC=(()=>{
  }
 
  /* ---- інтерфейс ---- */
- let on=true;try{on=localStorage.getItem('lpy:ac')!=='0'}catch(e){}
+ let on=true;try{on=localStorage.getItem('lpide:ac')!=='0'}catch(e){}
  const box=document.createElement('div');box.className='acl';box.hidden=true;box.setAttribute('role','listbox');
  const tip=document.createElement('div');tip.className='act';tip.hidden=true;
  document.body.append(box,tip);
  let items=[],sel=0,moved=false,rng=null,cw=0;
- const charW=()=>{if(cw)return cw;const c=document.createElement('canvas').getContext('2d');c.font=getComputedStyle(ta).font;cw=c.measureText('M'.repeat(20)).width/20||8.4;return cw};
+ let cwF='';const charW=()=>{const fnt=getComputedStyle(ta).font;if(cw&&cwF===fnt)return cw;cwF=fnt;const c=document.createElement('canvas').getContext('2d');c.font=fnt;cw=c.measureText('M'.repeat(20)).width/20||8.4;return cw};
  function caretXY(){
   const s=ta.selectionStart,v=ta.value,ls=v.lastIndexOf('\n',s-1)+1,line=(v.slice(0,s).match(/\n/g)||[]).length,r=ta.getBoundingClientRect();
   const cs=getComputedStyle(ta),lh=parseFloat(cs.lineHeight)||21;
@@ -409,7 +253,7 @@ const AC=(()=>{
   busy=false;refresh(false);
  }
  function refresh(list){
-  if(!on||ta.readOnly){hide();return}
+  if(!on||ta.readOnly||(window.acSkip&&window.acSkip())){hide();return}
   const S=scan(ta.value);
   if(list)updateList(S);else if(!box.hidden)updateList(S);
   updateTip(S);
@@ -435,38 +279,15 @@ const AC=(()=>{
   },
   hide,
   get on(){return on},
-  set on(v){on=v;try{localStorage.setItem('lpy:ac',v?'1':'0')}catch(e){}if(!v)hide()}
+  set on(v){on=v;try{localStorage.setItem('lpide:ac',v?'1':'0')}catch(e){}if(!v)hide()}
  };
 })();
-$('#ftabs').onclick=e=>{
- const d=e.target.closest('[data-del]');
- if(d){e.stopPropagation();const i=+d.dataset.del;if(!confirm('Видалити файл '+files[i][0]+'?'))return;files.splice(i,1);file=0;saveFiles();loadEditor();return}
- if(e.target.closest('#addf')){
-  let n=prompt('Назва нового файлу (модуля):','mymodule.py');if(!n)return;n=n.trim();
-  if(!/\.py$/.test(n))n+='.py';
-  if(!/^[A-Za-z_][A-Za-z0-9_]*\.py$/.test(n)){toast('Назва: латинські літери, цифри, _');return}
-  if(files.some(f=>f[0]===n)){toast('Такий файл уже є');return}
-  files.push([n,'']);file=files.length-1;saveFiles();loadEditor();ta.focus();return}
- const b=e.target.closest('.tab');if(b&&b.dataset.f!==undefined){file=+b.dataset.f;loadEditor()}
-};
 function copyText(t){
  return (navigator.clipboard&&window.isSecureContext?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{
   const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.append(x);x.select();
   const ok=document.execCommand('copy');x.remove();if(!ok)throw new Error('copy');
  });
 }
-$('#copy').onclick=()=>copyText(ta.value).then(()=>toast('Код скопійовано'),()=>toast('Не вдалося скопіювати'));
-/* завантаження поточного файлу як .py: 8-urok-1.py (або 8-urok-1-game.py, якщо файлів кілька) */
-$('#dl').onclick=()=>{
- const f=files[file]?files[file][0]:'main.py';
- const base=COURSE.g+'-'+LH(cur).slice(1);
- let name=base+'.py';
- if(files.length>1)name=base+'-'+f.replace(/\.py$/i,'')+'.py';
- const u=URL.createObjectURL(new Blob([ta.value],{type:'text/x-python;charset=utf-8'})),a=document.createElement('a');
- a.href=u;a.download=name;document.body.append(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Файл збережено');
-};
-$('#reset').onclick=()=>{if(!confirm('Повернути початковий код уроку? Твої зміни буде втрачено.'))return;store.del(codeKey(cur));files=starterFiles(cur);file=0;loadEditor();toast('Код скинуто')};
 /* ---------- консоль ---------- */
 const con=$('#con');
 const CON={
@@ -493,8 +314,6 @@ const CON={
  },
  sys(html){const d=document.createElement('div');d.className='sys';d.innerHTML=html;this.block(d);return d}
 };
-$('#clr').onclick=()=>{CON.clear();if(!R.running){TK.reset();TT.reset()}};
-
 /* ---------- міст для Python ---------- */
 const LP={
  disp:null,busy:false,queue:[],stop:false,inDisp:false,
@@ -511,6 +330,7 @@ const LP={
  stopped(){return this.stop},
  take(){const q=this.queue;this.queue=[];return JSON.stringify(q)},
  error(s){showError(JSON.parse(s))},
+ image(u,w){const d=document.createElement('div');d.className='cimg';const i=document.createElement('img');i.src=u;i.alt='Зображення з програми';if(w)i.style.width=Math.min(w,900)+'px';d.append(i);CON.block(d)},
  emit(ev){
   if(!this.disp)return;
   if(this.busy||this.inDisp){this.queue.push(ev);return}
@@ -526,22 +346,6 @@ function applyBatch(arr){
  for(const c of arr){const f=OPS[c.op];if(f)try{f(c)}catch(e){console.error(c.op,e)}}
  TK.after();
 }
-function showError(o){
- const d=document.createElement('div');d.className='eb'+(o.stop?' st':'');
- const where=o.line?(o.file&&o.file!==(files[0]&&files[0][0])?o.file+', рядок '+o.line:'Рядок '+o.line)+': ':'';
- d.innerHTML='<b>'+esc(where+o.title)+'</b>'+(o.hint?'<span class="h">'+esc(o.hint)+'</span>':'')+(o.raw?'<code>'+esc(o.raw)+'</code>':'');
- if(o.line){
-  const go=()=>{const fi=files.findIndex(f=>f[0]===o.file);if(fi>=0&&fi!==file){file=fi;loadEditor()}
-   setErr(o.line);const ls=ta.value.split('\n');let p=0;for(let i=0;i<o.line-1&&i<ls.length;i++)p+=ls[i].length+1;
-   ta.scrollTop=Math.max(0,(o.line-4)*21);sync();
-   if(!matchMedia('(max-width:1100px)').matches){ta.focus({preventScroll:true});ta.setSelectionRange(p,p)}};
-  d.onclick=go;
-  const fi=files.findIndex(f=>f[0]===o.file);
-  if(fi===file||(!o.file&&file===0)||(fi<0&&file===0))setErr(o.line);
- }
- CON.block(d);
-}
-
 /* ---------- Python (Pyodide) ---------- */
 const PYO='https://cdn.jsdelivr.net/pyodide/v0.29.3/full/';
 let pyP=null,py=null;
@@ -558,7 +362,7 @@ function preloadPy(){
  setTimeout(attempt,1200);
 }
 /* Модулі емулятора tkinter/turtle лежать у папці py/ і вантажаться разом із Python */
-const PYMODS=['_lpbridge.py','_lp.py','turtle.py','tkinter/__init__.py','tkinter/constants.py','tkinter/messagebox.py','tkinter/simpledialog.py','tkinter/font.py','tkinter/filedialog.py','tkinter/colorchooser.py','tkinter/ttk.py'];
+const PYMODS=['_lpbridge.py','_lp.py','_lpcheck.py','turtle.py','tkinter/__init__.py','tkinter/constants.py','tkinter/messagebox.py','tkinter/simpledialog.py','tkinter/font.py','tkinter/filedialog.py','tkinter/colorchooser.py','tkinter/ttk.py','_lpide.py'];
 let modsP=null;
 function loadPy(){
  if(pyP)return pyP;
@@ -572,57 +376,13 @@ function loadPy(){
    const path='/home/pyodide/lpmods/'+f,dir=path.slice(0,path.lastIndexOf('/'));
    p.FS.mkdirTree(dir);p.FS.writeFile(path,mods[i]);
   });
-  p.runPython("import sys\nsys.path.insert(0,'/home/pyodide/lpmods')\nfor _m in ('tkinter','turtle'):\n    sys.modules.pop(_m,None)\nimport _lpbridge, js\n_lpbridge.init(js.LP)\nimport tkinter, turtle, _lp\ndel _m");
+  p.runPython("import sys\nsys.path.insert(0,'/home/pyodide/lpmods')\nfor _m in ('tkinter','turtle'):\n    sys.modules.pop(_m,None)\nimport _lpbridge, js\n_lpbridge.init(js.LP)\nimport tkinter, turtle, _lp, _lpide\ndel _m");
   py=p;return p;
  });});
  pyP.catch(()=>{pyP=null;modsP=null});
  return pyP;
 }
 
-/* ---------- запуск ---------- */
-const R={running:false,sleepT:0,sleepR:null,
- ui(){
-  const alive=this.running||TK.alive()||TT.alive();
-  $('#stop').hidden=!alive;
- }
-};
-async function runCode(src){
- if(L().pgz&&!src){toast('Цей код запускається в Thonny або VS Code');return}
- if(R.running){stopCode();await new Promise(r=>setTimeout(r,60))}
- const fl=src?[['main.py',src]]:files.map(f=>[f[0],f[1]]);
- CON.clear();TK.reset();TT.reset();setErr(0);LP.queue=[];LP.stop=false;
- R.running=true;R.ui();$('#run').disabled=true;
- if(matchMedia('(max-width:1100px)').matches&&!src)$('#p-out').scrollIntoView({block:'nearest',behavior:'smooth'});
- let wait=null;
- if(!py){wait=CON.sys('<span class="spin"></span>Завантаження Python…')}
- try{
-  await loadPy();
-  if(wait)wait.remove();
-  LP.busy=true;
-  py.globals.set('_lp_payload',JSON.stringify({files:fl,main:fl[0][0]}));
-  $('#run').disabled=false;
-  await py.runPythonAsync('import _lp\n_lp.run(_lp_payload)');
- }catch(e){
-  if(wait)wait.remove();
-  if(!py)CON.sys('Не вдалося завантажити Python. Перевір підключення до інтернету й спробуй ще раз.');
-  else{console.error(e);CON.write(String(e&&e.message||e)+'\n','err')}
- }finally{
-  LP.busy=false;R.running=false;$('#run').disabled=false;
-  if(LP.stop){TK.close();TT.stopAnim();LP.stop=false;LP.queue=[]}
-  const q=LP.queue;LP.queue=[];q.forEach(x=>LP.emit(x));
-  TK.focusFirst();
-  R.ui();
- }
-}
-function stopCode(){
- LP.stop=true;
- if(CON.pending){CON.pending('');}
- if(R.sleepR){clearTimeout(R.sleepT);R.sleepR();R.sleepR=null}
- if(!R.running){TK.close();TT.stopAnim();LP.stop=false}
- R.ui();
-}
-$('#run').onclick=()=>runCode();
-$('#stop').onclick=stopCode;
 /* ---------- рендер вікон tkinter ---------- */
 const SVGNS='http://www.w3.org/2000/svg';
 const winsEl=$('#wins');
@@ -682,6 +442,19 @@ function newWin(c){
  return n;
 }
 
+/* --- зображення PhotoImage --- */
+const IMG=new Map();
+function setImg(n){
+ const im=n.o.img?IMG.get(n.o.img):null;
+ if(n.imgEl){n.imgEl.remove();n.imgEl=null}
+ if(n.tx)n.tx.style.display='';
+ if(!im||!im.u||!n.tx)return;
+ const i=document.createElement('img');i.src=im.u;i.alt='';i.draggable=false;
+ if(im.w)i.width=im.w;if(im.h)i.height=im.h;i.style.display='block';
+ n.imgEl=i;const cp=n.o.compound;
+ if(!cp||cp==='none'){n.tx.style.display='none';n.tx.before(i)}
+ else{n.el.style.flexDirection=cp==='top'||cp==='bottom'?'column':'row';n.el.style.gap='4px';if(cp==='top'||cp==='left')n.tx.before(i);else n.tx.after(i)}
+}
 /* --- віджети --- */
 function mkWidget(c){
  const id=c.id,cls=c.cls,n={id,cls,parent:c.p,kids:[],pack:[],o:{},mgr:null,mi:{},listen:new Set(),gc:{c:{},r:{}},prop:true};
@@ -754,6 +527,7 @@ function apply(n,ch){
   e.classList.toggle('dis',dis);
  }
  if(has('font')&&o.font){s.font=o.font.css;s.textDecoration=(o.font.u?'underline ':'')+(o.font.s?'line-through':'')||''}
+ if(has('img'))setImg(n);
  if(has('cursor')){s.cursor=CUR[o.cursor]||o.cursor||''}
  if(has('justify')){s.textAlign=o.justify||'';if(n.tx)n.tx.style.textAlign=o.justify||''}
  if(has('anchor')&&n.tx){const a=anc(o.anchor);s.justifyContent=a.includes('w')?'flex-start':a.includes('e')?'flex-end':'center';s.alignItems=a.includes('n')?'flex-start':a.includes('s')?'flex-end':'center'}
@@ -1036,6 +810,13 @@ function drawItem(it){
    if(o.style==='pieslice'||!o.style)d='M'+cx+' '+cy+' L'+p1.join(' ')+' A'+rx+' '+ry+' 0 '+large+' '+sweep+' '+p2.join(' ')+' Z';
    else if(o.style==='chord')d+=' Z';
    const e=sv('path');e.setAttribute('d',d);paint(e,o.style==='arc'?'':o.fill,o.outline,w,o.dash);g.append(e);break;}
+  case 'image':{
+   if(xy.length<2)break;const im=IMG.get(o.img);if(!im||!im.u)break;
+   const a=anc(o.anchor),w=im.w||0,h=im.h||0,e=sv('image');
+   e.setAttribute('href',im.u);e.setAttribute('width',w);e.setAttribute('height',h);e.setAttribute('preserveAspectRatio','none');
+   e.setAttribute('x',a.includes('w')?xy[0]:a.includes('e')?xy[0]-w:xy[0]-w/2);
+   e.setAttribute('y',a.includes('n')?xy[1]:a.includes('s')?xy[1]-h:xy[1]-h/2);
+   g.append(e);break;}
   case 'text':{
    if(xy.length<2)break;const e=sv('text');const lines=String(o.text==null?'':o.text).split('\n');
    const a=anc(o.anchor);const px=o.font&&o.font.px?o.font.px:12;
@@ -1055,7 +836,7 @@ const KP={
  el:$('#kp'),
  update(){
   const need=matchMedia('(pointer:coarse)').matches&&([...TK.W.values()].some(n=>n.win&&!n.dead&&n.listen.has('key'))||(TT.win&&TT.keys));
-  const B=(L()&&L().kp)||[['Left','←'],['Up','↑'],['Down','↓'],['Right','→'],['space','Пробіл']],sig=B.map(b=>b[0]).join();
+  const B=null||[['Left','←'],['Up','↑'],['Down','↓'],['Right','→'],['space','Пробіл']],sig=B.map(b=>b[0]).join();
   if(need&&this.sig!==sig){
    this.sig=sig;
    this.el.innerHTML=B.map(b=>'<button type="button" data-k="'+b[0]+'"'+(b[0]==='space'?' class="wide"':'')+'>'+b[1]+'</button>').join('');
@@ -1082,6 +863,7 @@ const MSGI={info:'<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="
 
 /* --- команди від Python --- */
 const OPS={
+ img(c){IMG.set(c.k,c)},
  win(c){newWin(c);KP.update()},
  title(c){const n=TK.node(c.id);if(n)n.tt.textContent=c.t},
  geom(c){const n=TK.node(c.id);if(n){n.geom=[c.w,c.h];TK.mark(c.id)}},
@@ -1261,449 +1043,3 @@ const TT={
   for(const t of this.tur.values())if(t.v)this.shape(g,t);
  }
 };
-/* ---------- уроки ---------- */
-function renderNav(){
- let h='';
- LESSONS.forEach((l,i)=>{
-  h+='<button class="li'+(done.includes(i)?' d':'')+'" data-i="'+i+'" aria-current="'+(i===cur)+'"><b>'+CHECK+'</b><span>'+numIn(i)+'. '+esc(l.s||l.t)+'</span></button>';
- });
-  $('#nav').innerHTML=h;
- const p=Math.round(done.length/N*100);
- $('#pct').textContent=p+'%';$('#cnt').textContent='Пройдено '+done.length+' з '+N;
- $('#pbar').firstElementChild.style.width=p+'%';$('#pbar').setAttribute('aria-valuenow',p);
-}
-const PGZ_STEPS='<h4>Як запустити гру на Pygame Zero</h4><ol>'+
- '<li>Встанови Python з <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">python.org</a> (під час встановлення познач <b>Add Python to PATH</b>).</li>'+
- '<li>Встанови редактор: <a href="https://thonny.org/" target="_blank" rel="noopener noreferrer">Thonny</a> або <a href="https://code.visualstudio.com/" target="_blank" rel="noopener noreferrer">VS Code</a> з розширенням Python.</li>'+
- '<li>Встанови бібліотеку. У терміналі виконай <code>pip install pgzero</code> (у Thonny: <i>Інструменти → Керувати пакунками</i> → знайди <b>pgzero</b> → Встановити).</li>'+
- '<li>Створи папку для гри і файл <code>game.py</code>. Поруч створи папку <code>images</code> для картинок (назви файлів — малими латинськими літерами).</li>'+
- '<li>Напиши код у редакторі курсу, натисни «Скопіювати» і встав його в <code>game.py</code>.</li>'+
- '<li>Запуск у терміналі: перейди в папку гри і виконай <code>pgzrun game.py</code>.</li>'+
- '<li>Запуск у Thonny: увімкни <i>Запуск → Pygame Zero mode</i> і натисни зелену кнопку Run (F5).</li></ol>'+
- '<p class="hint">Порада: можна додати в кінець файлу рядки <code>import pgzrun</code> і <code>pgzrun.go()</code> — тоді гра запуститься звичайною кнопкою Run у будь-якому редакторі.</p>';
-/* ---------- Автоперевірка вимог «Перевір себе» ----------
-   Для кожного уроку — масив правил у тому ж порядку, що й пункти вимог.
-   null — учень відмічає сам. RegExp — шаблон має знайтися в коді.
-   'текст' — фрагмент має бути в коді; 'текст*N' — щонайменше N разів.
-   [..] — усі умови разом. Функція (code, files) → true/false. */
-
-function autoTest(x,c,f,r){
- if(!x)return false;
- if(Array.isArray(x))return x.every(y=>autoTest(y,c,f,r));
- if(x instanceof RegExp)return x.test(c);
- if(typeof x==='function')return !!x(c,f,r);
- const m=/^(.*)\*(\d+)$/.exec(x);
- if(m){let n=0,i=-1;while((i=c.indexOf(m[1],i+1))>=0)n++;return n>=+m[2]}
- return c.includes(x);
-}
-
-// коментарі не зараховуються як код
-function noComments(s){return s.split('\n').map(l=>{let q=null;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='\\'){i++;continue}if(ch===q)q=null}else if(ch==='"'||ch==="'")q=ch;else if(ch==='#')return l.slice(0,i)}return l}).join('\n')}
-const isBonus=x=>/^\s*Бонус/i.test(String(x).replace(/<[^>]+>/g,''));
-let chkAll=false,chkT=0;
-const AUTO_ICON='<svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg>';
-function evalChecks(fromEdit){
- if(shared||!$('#lesson .chk'))return;
- const l=L(),rules=AUTO[cur]||[],raw=files.map(f=>f[1]).join('\n'),c=noComments(raw),sub=!!store.get('sub:'+cur,0);
- let all=true;
- l.ok.forEach((x,i)=>{
-  const on=rules[i]?autoTest(rules[i],c,files,raw):sub;
-  const el=$('#lesson .chk input[data-c="'+i+'"]');if(el)el.checked=on;
-  if(!isBonus(x)&&!on)all=false;
- });
- if(fromEdit&&all&&!chkAll&&!done.includes(cur)){done=done.concat(cur);store.set('done',done);renderNav();
-  const m=$('#mark');if(m){m.classList.add('done');m.setAttribute('aria-pressed','true');m.innerHTML=CHECK+'Виконано'}
-  toast('Усі вимоги виконано — урок завершено!')}
- chkAll=all;
-}
-/* приклади уроку: exs — кілька маленьких програм {t: назва, d: опис, c: код}; ex — один приклад (старий формат) */
-const EXS=l=>l.exs||[{c:l.ex||''}];
-function renderLesson(){
- const l=L(),d=done.includes(cur);
- $('#lesson').innerHTML=
- '<div class="lp" id="p-th" role="tabpanel" aria-labelledby="t-th">'+
- '<div class="lhd"><h2 class="t">'+esc(l.t)+'</h2>'+(l.sit?'<p class="sit">'+l.sit+'</p>':'')+'</div>'+
- '<div class="card th">'+l.th+
- '<h3 class="sh">Команди</h3>'+l.cm.map(c=>'<div class="cmd"><code>'+esc(c[0])+'</code><span>'+c[1]+'</span></div>').join('')+
- '<h3 class="sh">'+(EXS(l).length>1?'Приклади':'Приклад')+'</h3>'+EXS(l).map((x,k,a)=>'<div class="exh'+(k?' nx':'')+'"><h4>'+(x.t?esc(x.t):a.length>1?'Приклад '+(k+1):'')+'</h4><div class="acts">'+(l.pgz||l.noRun?'':'<button class="btn" data-run="'+k+'" title="Запустити приклад">'+PLAY+'Запустити</button>')+'<button class="btn" data-cp="'+k+'">Копіювати</button></div></div>'+(x.d?'<p class="exd">'+x.d+'</p>':'')+'<pre><code>'+hlPy(x.c)+'</code></pre>').join('')+
- (l.how?'<details class="more"><summary>Розбір прикладів</summary>'+l.how.map(c=>'<div class="cmd"><code>'+esc(c[0])+'</code><span>'+c[1]+'</span></div>').join('')+'</details>':'')+
- (l.err?'<details class="more"><summary>Часті помилки</summary><ul>'+l.err.map(x=>'<li>'+x+'</li>').join('')+'</ul></details>':'')+'</div>'+
- '<button class="btn pr tonext" id="toTask">До завдання →</button></div>'+
- '<div class="lp" id="p-tk" role="tabpanel" aria-labelledby="t-tk">'+
- '<div class="card task"><p class="tq">'+esc(l.task)+'</p>'+
- (l.io?'<h3 class="sub">Як має працювати</h3><pre class="io">'+esc(l.io)+'</pre>':'')+
- '<h3 class="sub">Вимоги</h3><ul class="chk">'+
-  l.ok.map((x,i)=>'<li'+((AUTO[cur]||[])[i]?' class="au" title="Перевіряється автоматично"':' class="tc" title="Зараховується під час здачі роботи, перевіряє вчитель"')+'><label><input type="checkbox" data-c="'+i+'" disabled tabindex="-1"><span>'+x+((AUTO[cur]||[])[i]?AUTO_ICON:'<small class="tcl">'+(/^Роботу здано/.test(x)?'після здачі':'перевіряє вчитель')+'</small>')+'</span></label></li>').join('')+'</ul>'+
-  (l.hints?'<div class="hints">'+l.hints.map((h,i)=>'<details><summary>Підказка '+(i+1)+'</summary><p>'+h+'</p></details>').join('')+'</div>':'')+
-  (l.note?'<p class="hint">'+l.note+'</p>':'')+'</div>'+
- ((cur===15||cur===N-1)?QUESTS.filter(q=>q.m===COURSE.g-8||q.m==null).map(q=>qcard(Object.assign({},q,{d:'Перевір себе: '+q.d}))).join(''):'')+
- (cur===N-1&&COURSE.g===8?'<a class="card promo nx" href="'+COURSE.other.url+'"><span class="pt"><small>Курс 8 класу пройдено</small><b>Продовжити в 9 класі</b></span><span class="btn pr pgo">Далі<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>':'')+
- (cur===N-1?$('#promo').outerHTML.replace(' id="promo"','').replace('card promo','card promo sm'):'')+
- '<div class="nav"><button class="btn" id="prev"'+(cur?'':' disabled')+'>← Назад</button><span class="sp"></span>'+
- '<button class="btn'+(d?' done':'')+'" id="mark" aria-pressed="'+d+'">'+(d?CHECK+'Виконано':'Завершити')+'</button>'+
- '<button class="btn pr" id="next">'+(cur===N-1?'На головну →':'Далі →')+'</button></div></div>';
- setTab(tabs[cur]||'th',true);
- $('#toTask').onclick=()=>setTab('tk');
- $('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>cur===N-1?showHome():go(cur+1);
- $('#mark').onclick=()=>{done=done.includes(cur)?done.filter(x=>x!==cur):done.concat(cur);store.set('done',done);renderNav();renderLesson();toast(done.includes(cur)?'Урок завершено':'Позначку знято')};
- document.querySelectorAll('#p-th [data-run]').forEach(b=>b.onclick=()=>runCode(EXS(l)[+b.dataset.run].c));
- document.querySelectorAll('#p-th [data-cp]').forEach(b=>b.onclick=()=>copyText(EXS(l)[+b.dataset.cp].c).then(()=>toast('Приклад скопійовано'),()=>toast('Не вдалося скопіювати')));
- chkAll=false;evalChecks(false);
- pgzUI(l);
-}
-function pgzUI(l){
- const pg=!!l.pgz;
- $('#run').hidden=pg;$('#out').hidden=pg;$('#pgz').hidden=!pg;
- $('#outT').textContent=pg?'Як запустити':'Результат';
- if(pg)$('#pgz').innerHTML=PGZ_STEPS;
-}
-function go(i){
- if(i<0||i>=N)return;
- if(R.running)stopCode();
- cur=i;store.set('cur',i);file=0;files=getFiles(i);
- renderNav();renderLesson();loadEditor();
- CON.clear();TK.reset();TT.reset();R.ui();
- closeMenu();window.scrollTo(0,0);syncHash();
-}
-$('#nav').onclick=e=>{const b=e.target.closest('.li');if(!b)return;if(!b.dataset.home)hideSide();if(b.dataset.home){closeMenu();showHome();if(b.dataset.home==='quests'){$('#qdet').open=true;openInfo()}}else go(+b.dataset.i)};
-
-/* ---------- вкладки «Теорія | Завдання» ---------- */
-const tabs=store.get('ltab',{}),tpos={};let ltab='th';
-function setTab(t,fresh){
- const lw=$('#lw');
- if(!fresh)tpos[ltab]=lw.scrollTop;
- ltab=t;tabs[cur]=t;store.set('ltab',tabs);
- document.querySelectorAll('#ltabs .tab').forEach(b=>{const on=b.dataset.t===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;b.innerHTML=(b.dataset.t==='th'?'Теорія':'Завдання')+(b.dataset.t==='tk'&&done.includes(cur)?'<i aria-label="виконано"></i>':'')});
- document.querySelectorAll('#lesson .lp').forEach(p=>p.hidden=p.id!=='p-'+t);
- if(fresh){tpos.th=tpos.tk=0}
- if(matchMedia('(max-width:1100px)').matches){if(!fresh){const y=lw.getBoundingClientRect().top+scrollY-56;if(scrollY>y)scrollTo(0,y)}}
- else lw.scrollTop=tpos[t]||0;
-}
-$('#ltabs').onclick=e=>{const b=e.target.closest('.tab');if(b&&b.dataset.t!==ltab)setTab(b.dataset.t)};
-$('#ltabs').onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setTab(ltab==='th'?'tk':'th');$('#t-'+ltab).focus()}};
-
-/* ---------- бонус ---------- */
-const TOOLS=[
- ['https://ed-info.github.io/epython/','єПайтон','Українське онлайн-середовище: Python, tkinter і turtle просто в браузері'],
- ['https://www.python.org/downloads/','Python','Завантаження мови для комп\'ютера'],
- ['https://thonny.org/','Thonny','Простий редактор Python для початківців'],
- ['https://code.visualstudio.com/','Visual Studio Code','Редактор коду з розширенням Python'],
- ['https://docs.python.org/uk/3/','Документація Python','Офіційний довідник українською'],
- ['https://pythontutor.com/','Python Tutor','Покрокова візуалізація виконання коду'],
- ['https://docs.python.org/uk/3/library/tkinter.html','tkinter','Довідник з графічних інтерфейсів'],
- ['https://docs.python.org/uk/3/library/turtle.html','turtle','Довідник з графіки черепашки'],
- ['https://pygame-zero.readthedocs.io/','Pygame Zero','Документація для створення ігор'],
- ['https://www.codewars.com/','Codewars','Задачі для тренування'],
- ['https://github.com/','GitHub','Зберігання коду та портфоліо'],
- ['https://coddy.tech/','Coddy','Інтерактивні вправи з Python'],
- ['https://grantjenks.com/docs/freegames/','Free Python Games','Готові ігри з відкритим кодом для навчання']];
-const VIDEO=[
- ['https://www.youtube.com/@ProgerSchool/courses','Школа програмування','Курси Python, Java, C#, C++ і розробка ігор'],
- ['https://www.youtube.com/playlist?list=PLv_f6irHIrAgATViHBH5JRwrpIiei7t_6','Вивчаємо Python з нуля','Плейлист уроків українською'],
- ['https://www.youtube.com/playlist?list=PL7vq4D0vOpQb-nious5dTzUF9GEMp6jiL','Уроки Python для початківців','Програмування на Python з нуля'],
- ['https://www.youtube.com/playlist?list=PLH1-5V9At2d_ioe0WSqMeE6n5bRt5pPpg','Python для початківців','Ще один плейлист з основ'],
- ['https://www.youtube.com/watch?v=Gye2Na7C8jg','Повний курс Python','Основи мови в одному відео'],
- ['https://ua.pistacja.tv/video-uroky/informatyka/bazova-serednia-osvita-5-9-klasy/8-klas/plinf524-hrafichne-prohramuvannia','Pi-stacja UA · 8 клас','Відеоуроки: графічне програмування'],
- ['https://ua.pistacja.tv/video-uroky/informatyka/bazova-serednia-osvita-5-9-klasy/9-klas/plinf529-alhorytmy-ta-prohramuvannia','Pi-stacja UA · 9 клас','Відеоуроки: алгоритми та програмування'],
- ['https://www.youtube.com/channel/UCMEn7buEQP7j4g_omj6HoGw','Pi-stacja UA','YouTube-канал з відеоуроками українською']];
-const PYLOGO='<svg viewBox="361 102 24 24" style="stroke:none"><path d="M373 103c-4 0-5 1.4-5 3.2v2.6h5.3v1.3h-7.5c-2.2 0-3.6 1.8-3.6 4.4s1.4 4.4 3.6 4.4h2.2v-3.1c0-2.2 1.3-3.5 3.5-3.5h4.8c1.8 0 3.1-1.3 3.1-3.1v-3c0-1.8-1.8-3.2-6.4-3.2z" fill="#6f8ad6"/><path d="M373 125c4 0 5-1.4 5-3.2v-2.6h-5.3v-1.3h7.5c2.2 0 3.6-1.8 3.6-4.4s-1.4-4.4-3.6-4.4H378v3.1c0 2.2-1.3 3.5-3.5 3.5h-4.8c-1.8 0-3.1 1.3-3.1 3.1v3c0 1.8 1.8 3.2 6.4 3.2z" fill="#f0c75e"/><circle cx="370.6" cy="105.6" r=".9" fill="#fff"/><circle cx="375.4" cy="122.4" r=".9" fill="#fff"/></svg>';
-const GO='<svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>';
-const QUESTS=[
- {u:'https://whyuxavier.github.io/python-quiz/',t:'Підсумковий квест: Python-змійка',d:'8 клас, квест з рівнями, базові конструкції, Tkinter',m:0,i:PYLOGO},
- {u:'https://whyuxavier.github.io/it-maysternia/apps/python-quest-9/',t:'Підсумковий квест: Основи Python',d:'9 клас, random, списки, словники, Turtle, Tkinter',m:1,i:PYLOGO},
- {u:'https://whyuxavier.github.io/it-maysternia/apps/bug-storm/',t:'Баг-шторм',d:'Гра й тест: виправ помилки в коді Python',i:'<svg viewBox="0 0 24 24" style="stroke:none"><path d="M9 6.5a3 3 0 0 1 6 0z" fill="#f0c75e"/><rect x="6.5" y="7.5" width="11" height="13" rx="5.5" fill="#6f8ad6"/><path d="M12 8.5v11" stroke="#fff" stroke-width="1.4"/><path d="M6.5 11H3.5M6.5 15H3M7.5 19l-2.5 2M17.5 11h3M17.5 15h3.5M16.5 19l2.5 2M10 4.5 8.5 2.5M14 4.5l1.5-2" stroke="#6f8ad6" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.5" cy="12" r="1" fill="#fff"/><circle cx="14.5" cy="16" r="1" fill="#fff"/></svg>'}];
-const qcard=q=>'<a class="card qc" href="'+q.u+'" target="_blank" rel="noopener noreferrer"><span class="qi">'+q.i+'</span><span><b>'+esc(q.t)+'</b><span>'+esc(q.d)+'</span></span><span class="go">'+GO+'</span></a>';
-$('#qlist').innerHTML=QUESTS.filter(q=>q.m===COURSE.g-8||q.m==null).map(qcard).join('');
-const LNK=a=>a.map(x=>'<a class="lk" href="'+x[0]+'" target="_blank" rel="noopener noreferrer"><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span></a>').join('');
-$('#bonus').innerHTML='<div class="card"><h2>Інструменти</h2><div class="lks">'+LNK(TOOLS)+'</div></div>'+
- '<div class="card"><h2>Безкоштовні відеокурси на YouTube</h2><div class="lks">'+LNK(VIDEO.filter(v=>!/· [89] клас$/.test(v[1])||v[1].endsWith('· '+COURSE.g+' клас')))+'</div></div>';
-
-/* ---------- головна ---------- */
-function renderHome(){
- const started=done.length>0||cur>0||store.get('started',false);
- $('#startTx').textContent=started?'Продовжити: урок '+numIn(cur):'Почати навчання';
- const p=Math.round(done.length/N*100);
- $('#hpr').hidden=!done.length;$('#hprTx').textContent=(store.get('name','')?store.get('name','').split(' ')[0]+', пройдено ':'Пройдено ')+done.length+' з '+N+' уроків';$('#hprBar').style.width=p+'%';
- /* програма курсу: етапи з прогресом; у кожного уроку — що учень створить */
- const nx=LESSONS.findIndex((l,i)=>!done.includes(i));
- const st=COURSE.stages||[[COURSE.title,'start',0,N-1]];
- $('#mods').innerHTML=st.map(([t,ic,a,z])=>{
-  const ids=[];for(let i=a;i<=Math.min(z,N-1);i++)ids.push(i);
-  const dn=ids.filter(i=>done.includes(i)).length;
-  return '<div class="card stg'+(dn===ids.length?' full':'')+'"><div class="sth"><span class="sti">'+(STI[ic]||STI.start)+'</span><div class="stn"><b>'+esc(t)+'</b><small>'+dn+' з '+ids.length+'</small>'+
-   '<div class="stb"><i style="width:'+Math.round(dn/ids.length*100)+'%"></i></div></div></div><div class="stl">'+
-   ids.map(i=>'<button class="ml'+(done.includes(i)?' d':'')+(i===nx?' nx':'')+'" data-i="'+i+'"><b>'+(done.includes(i)?CHECK:numIn(i))+'</b><span>'+esc(LESSONS[i].s||LESSONS[i].t)+(COURSE.mk&&COURSE.mk[i]?'<small>'+esc(COURSE.mk[i])+'</small>':'')+'</span>'+(i===nx?'<em>далі</em>':'')+'</button>').join('')+'</div></div>';
- }).join('');
-}
-const STI={
- start:'<svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
- data:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5"/></svg>',
- loop:'<svg viewBox="0 0 24 24"><path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/></svg>',
- win:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg>',
- game:'<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M15.5 12h.01M18 13.5h.01"/></svg>',
- list:'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>',
- fn:'<svg viewBox="0 0 24 24"><path d="M8 4c-2 0-3 1-3 3v2c0 1.5-1 3-2 3 1 0 2 1.5 2 3v2c0 2 1 3 3 3M16 4c2 0 3 1 3 3v2c0 1.5 1 3 2 3-1 0-2 1.5-2 3v2c0 2-1 3-3 3"/></svg>',
- file:'<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>'
-};
-/* окреме посилання на кожен урок: …/#urok-1; старі адреси #8-urok-N і #9-urok-N теж працюють */
-const LH=i=>'#urok-'+numIn(i);
-const hashLesson=()=>{const m=/^#(?:(8|9)-)?urok-(\d+)$/.exec(location.hash);if(!m)return -1;const n=+m[2];
- if(m[1]&&+m[1]!==COURSE.g){location.replace(COURSE.other.url+'#urok-'+n);return -2}
- const i=COURSE.zero?n:n-1;return i>=0&&i<N?i:-2};
-const isCourse=()=>location.hash==='#course'||hashLesson()!==-1;
-let routed=false;
-function syncHash(){if(routed&&!shared&&isCourse()&&location.hash!==LH(cur))history.replaceState(null,'',location.pathname+location.search+LH(cur))}
-let homeSeen=false;
-function route(){
- if(location.hash.startsWith('#s=')){openShared(location.hash.slice(3));return}
- if(shared){shared=null;document.body.classList.remove('sv');ta.readOnly=false;go(store.get('cur',0))}
- const h=hashLesson();if(h>=0&&h!==cur)go(h);
- routed=true;syncHash();
- const c=isCourse();
- document.body.classList.toggle('home',!c);
- snowSync();
- if(!c){renderHome();if(!homeSeen){homeSeen=true;setTimeout(()=>$('.art').classList.add('done'),7496)}}
- else{store.set('started',true);preloadPy()}
- window.scrollTo(0,0);
-}
-function openCourse(i){if(i!==undefined&&i!==cur)go(i);if(isCourse())route();else location.hash=LH(cur).slice(1)}
-function showHome(){if(isCourse()||shared)history.pushState(null,'',location.pathname+location.search);route()}
-$('#start').onclick=()=>openCourse();
-$('#mods').onclick=e=>{const b=e.target.closest('.ml');if(b){hideSide();openCourse(+b.dataset.i)}};
-$('#toProg').onclick=e=>{e.preventDefault();$('#program').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
-$('#logo').onclick=showHome;$('#homeBtn').onclick=showHome;
-addEventListener('popstate',route);addEventListener('hashchange',route);
-/* ---------- перемикач класу ---------- */
-(()=>{const b=$('#gsb'),p=$('#gpop');if(!b)return;
- const close=()=>{p.hidden=true;b.setAttribute('aria-expanded','false')};
- b.onclick=e=>{e.stopPropagation();const o=p.hidden;p.hidden=!o;b.setAttribute('aria-expanded',o);if(o)p.querySelector('a').focus()};
- document.addEventListener('click',e=>{if(!p.hidden&&!e.target.closest('.gsw'))close()});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!p.hidden){close();b.focus()}});
-})();
-/* ---------- розмір тексту: 1 / 1.15 / 1.3 ---------- */
-function setFs(v){v=[1,1.15,1.3].includes(+v)?+v:1;document.documentElement.style.setProperty('--fs',v);store.set('fs',v);
- document.querySelectorAll('#fsz button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===v))}
-setFs(store.get('fs',1));
-$('#fsz').onclick=e=>{const b=e.target.closest('button');if(b)setFs(b.dataset.v)};
-function closeMenu(){$('#side').classList.remove('open');$('#menu').setAttribute('aria-expanded','false')}
-/* після вибору уроку меню ховається й на ПК; відкрити знову — кнопкою ☰ */
-function hideSide(){if(!matchMedia('(max-width:1100px)').matches&&!ui.side){ui.side=true;store.set('ui',ui);applyUI();$('#menu').setAttribute('aria-expanded','false')}}
-const ui=store.get('ui',{});
-function applyUI(){
- [['lw','lw'],['ed','p-ed'],['out','p-out']].forEach(([k,id])=>{
-  $('#'+id).classList.remove('shut');
- });
- $('main').classList.toggle('nol',!!ui.lw);
- $('.app').classList.toggle('noside',!!ui.side);
- requestAnimationFrame(fitAll);
-}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.cv');if(!b)return;ui[b.dataset.k]=!ui[b.dataset.k];store.set('ui',ui);applyUI()});
-$('#menu').onclick=()=>{
- if(matchMedia('(max-width:1100px)').matches){const o=$('#side').classList.toggle('open');$('#menu').setAttribute('aria-expanded',o)}
- else{ui.side=!ui.side;store.set('ui',ui);applyUI();$('#menu').setAttribute('aria-expanded',!ui.side)}
-};
-const modal=$('#modal');
-function openInfo(){modal.hidden=false;$('#mclose').focus()}
-function closeInfo(){modal.hidden=true;$('#info').focus()}
-$('#qlist').addEventListener('click',e=>{if(e.target.closest('a'))modal.hidden=true});
-const rz=$('#rz'),mainEl=$('main');
-function setLc(w){const m=mainEl.getBoundingClientRect().width-32-10-12-360;w=Math.max(280,Math.min(w,m));mainEl.style.setProperty('--lc',w+'px');ui.lc=w}
-rz.onpointerdown=e=>{
- rz.setPointerCapture(e.pointerId);document.body.classList.add('drag');
- const mv=ev=>setLc(ev.clientX-mainEl.getBoundingClientRect().left-19);
- const up=()=>{rz.removeEventListener('pointermove',mv);rz.removeEventListener('pointerup',up);document.body.classList.remove('drag');store.set('ui',ui);fitAll()};
- rz.addEventListener('pointermove',mv);rz.addEventListener('pointerup',up);
-};
-rz.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setLc($('#lw').getBoundingClientRect().width+(e.key==='ArrowRight'?24:-24));store.set('ui',ui)}};
-rz.ondblclick=()=>{mainEl.style.removeProperty('--lc');delete ui.lc;store.set('ui',ui)};
-/* ---------- повзунок висоти: редактор ↔ результат ---------- */
-const rzh=$('#rzh'),wsEl=$('.ws'),mob=()=>matchMedia('(max-width:1100px)').matches;
-function setEr(r){r=Math.max(.15,Math.min(.85,r));wsEl.style.setProperty('--er',(r*100).toFixed(1)+'%');wsEl.classList.add('sized');ui.er=r;requestAnimationFrame(fitAll)}
-function setEh(h){h=Math.round(Math.max(160,Math.min(h,innerHeight*1.5)));wsEl.style.setProperty('--eh',h+'px');wsEl.classList.add('sizedm');ui.eh=h;requestAnimationFrame(fitAll)}
-const edH=()=>$('#p-ed .ed').getBoundingClientRect().height;
-rzh.onpointerdown=e=>{
- e.preventDefault();rzh.setPointerCapture(e.pointerId);document.body.classList.add('dragy');
- const y0=e.clientY,h0=edH(),r=wsEl.getBoundingClientRect(),p0=$('#p-ed').getBoundingClientRect().height;
- const mv=ev=>{if(mob())setEh(h0+ev.clientY-y0);else setEr((p0+ev.clientY-y0)/(r.height-12))};
- const up=()=>{rzh.removeEventListener('pointermove',mv);rzh.removeEventListener('pointerup',up);rzh.removeEventListener('pointercancel',up);document.body.classList.remove('dragy');store.set('ui',ui)};
- rzh.addEventListener('pointermove',mv);rzh.addEventListener('pointerup',up);rzh.addEventListener('pointercancel',up);
-};
-rzh.onkeydown=e=>{if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();const d=e.key==='ArrowDown'?1:-1;
- if(mob())setEh(edH()+d*40);else setEr(($('#p-ed').getBoundingClientRect().height+d*40)/(wsEl.getBoundingClientRect().height-12));store.set('ui',ui)};
-rzh.ondblclick=()=>{wsEl.classList.remove('sized','sizedm');wsEl.style.removeProperty('--er');wsEl.style.removeProperty('--eh');delete ui.er;delete ui.eh;store.set('ui',ui);requestAnimationFrame(fitAll)};
-if(ui.er)setEr(ui.er);if(ui.eh)setEh(ui.eh);
-/* ---------- прогрес: файл і шкільний режим ---------- */
-$('#schB').hidden=!SCH;$('#schB').onclick=()=>openInfo();
-$('#schT').checked=SCH;
-$('#acT').checked=AC.on;$('#acT').onchange=e=>{AC.on=e.target.checked};
-$('#schT').onchange=e=>{try{if(e.target.checked){localStorage.setItem(SKEY,'1');wipe(localStorage)}else localStorage.removeItem(SKEY)}catch(x){}location.reload()};
-$('#pSave').onclick=()=>{
- const data={};keysOf(ST).forEach(k=>{data[k.slice(K.length)]=ST.getItem(k)});
- const d=new Date(),dt=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
- const b=new Blob([JSON.stringify({app:K,v:1,d:Date.now(),data})],{type:'application/json'});
- const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='learn-python-progres-'+dt+'.json';
- document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),1000);toast('Прогрес збережено у файл');
-};
-$('#pLoad').onclick=()=>$('#pFile').click();
-$('#pFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- f.text().then(t=>{const j=JSON.parse(t);if(!j||j.app!==K||typeof j.data!=='object')throw 0;
-  wipe(ST);Object.keys(j.data).forEach(k=>{try{ST.setItem(K+k,String(j.data[k]))}catch(x){}});location.reload()})
- .catch(()=>toast('Це не файл прогресу цього курсу'));
-};
-$('#info').onclick=openInfo;$('#mclose').onclick=closeInfo;modal.onclick=e=>{if(e.target===modal)closeInfo()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();if(!modal.hidden)closeInfo();if(!shm.hidden)closeShare()}});
-
-/* ---------- здача роботи посиланням ---------- */
-const b64u=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
-const ub64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const b=atob(s+'==='.slice((s.length+3)%4));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
-const pipe=(u,t)=>new Response(new Blob([u]).stream().pipeThrough(t)).arrayBuffer().then(b=>new Uint8Array(b));
-async function pack(o){
- const u=new TextEncoder().encode(JSON.stringify(o));
- if(window.CompressionStream){try{return '1'+b64u(await pipe(u,new CompressionStream('deflate-raw')))}catch(e){}}
- return '0'+b64u(u);
-}
-async function unpack(s){
- let u=ub64(decodeURIComponent(s.slice(1)));
- if(s[0]==='1'){if(!window.DecompressionStream)throw new Error('old');u=await pipe(u,new DecompressionStream('deflate-raw'))}
- return JSON.parse(new TextDecoder().decode(u));
-}
-const shm=$('#shm');
-/* ---------- оцінка роботи за вимогами «Перевір себе»: 1–12 ----------
-   Обов'язкові вимоги разом дають 12 балів (або 10, якщо є бонуси — тоді бонуси дають ще 2). */
-function gradeOf(i,fl){
- const l=LESSONS[i],rules=AUTO[i]||[],raw=fl.map(f=>f[1]).join('\n'),c=noComments(raw);
- const B=l.ok.map(isBonus),nm=B.filter(b=>!b).length,nb=B.length-nm,total=nb?10:12,base=Math.floor(total/nm),rem=total%nm;
- let sc=0,k=0;const miss=[];
- l.ok.forEach((x,j)=>{const w=B[j]?2/nb:base+(++k>nm-rem?1:0);
-  if(!rules[j]||autoTest(rules[j],c,fl,raw))sc+=w;else if(!B[j])miss.push(j+1)});
- return {s:Math.max(1,Math.round(sc)),miss};
-}
-/* старі черги надсилання в таблицю більше не потрібні */
-try{localStorage.removeItem('lp:queue');localStorage.removeItem('lp:sheet')}catch(e){}
-function openShare(){
- $('#shl').textContent=L().t;
- $('#shk').value=store.get('klas','');
- $('#shn').value=store.get('name','');$('#shres').hidden=true;$('#shgo').style.display='';shm.hidden=false;$('#shn').focus();
-}
-function closeShare(){shm.hidden=true;$('#share').focus()}
-const mm=$('#mm'),moreB=$('#more');
-function closeMore(){mm.hidden=true;moreB.setAttribute('aria-expanded','false')}
-moreB.onclick=e=>{e.stopPropagation();mm.hidden=!mm.hidden;moreB.setAttribute('aria-expanded',!mm.hidden);if(!mm.hidden)mm.querySelector('.mi').focus()};
-mm.addEventListener('click',()=>closeMore());
-document.addEventListener('click',e=>{if(!mm.hidden&&!e.target.closest('.more'))closeMore()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!mm.hidden){closeMore();moreB.focus()}});
-$('#share').onclick=openShare;$('#shclose').onclick=closeShare;shm.onclick=e=>{if(e.target===shm)closeShare()};
-$('#shn').oninput=()=>{$('#shres').hidden=true;$('#shgo').style.display=''};
-$('#shn').onkeydown=e=>{if(e.key==='Enter')$('#shgo').click()};
-$('#shk').oninput=()=>{$('#shres').hidden=true;$('#shgo').style.display=''};
-$('#shk').onkeydown=e=>{if(e.key==='Enter')$('#shgo').click()};
-$('#shgo').onclick=async()=>{
- const n=$('#shn').value.trim().replace(/\s+/g,' ');
- const kl=$('#shk').value.trim().toUpperCase().replace(/\s+/g,'').replace(/^(\d+)([А-ЯІЇЄҐ])$/,'$1-$2');
- if(n.length<3){toast('Введи ім\'я та прізвище');$('#shn').focus();return}
- if(!kl){toast('Вкажи клас');$('#shk').focus();return}
- store.set('name',n);store.set('klas',kl);$('#shk').value=kl;
- const g=gradeOf(cur,files);
- const o={n,k:kl,l:cur,d:Date.now(),f:files.map(f=>[f[0],f[1]]),v:COURSE.ver||1,s:g.s,m:g.miss};
- const link=location.origin+location.pathname+'#s='+await pack(o);
- $('#shu').value=link;
- $('#shsc').textContent='Бал за вимогами: '+g.s+' з 12'+(g.miss.length?'. Не виконано: '+g.miss.join(', '):'. Усі вимоги виконано!');
- $('#shres').hidden=false;$('#shgo').style.display='none';$('#shcp').focus();
- if(!store.get('sub:'+cur,0)){store.set('sub:'+cur,1);evalChecks(true)}
-};
-$('#shcp').onclick=()=>copyText($('#shu').value).then(()=>toast('Посилання скопійовано'),()=>{$('#shu').select();toast('Скопіюй вручну: Ctrl+C')});
-
-async function openShared(s){
- let o;
- try{
-  o=await unpack(s);
-  if(COURSE.g===8&&Number.isInteger(o.l)&&o.l>=16&&o.l<32){o.l-=16;location.replace(COURSE.other.url+'#s='+await pack(o));return}
-  if(!(Number.isInteger(o.l)&&o.l>=0&&o.l<N&&Array.isArray(o.f)&&o.f.length))throw 0;
- }catch(e){toast(e&&e.message==='old'?'Онови браузер, щоб відкрити роботу':'Посилання пошкоджене');history.replaceState(null,'',location.pathname+location.search);route();return}
- if(R.running)stopCode();
- shm.hidden=true;
- shared={n:String(o.n||'Без імені').slice(0,60),k:String(o.k||'').slice(0,10),s:Number.isInteger(o.s)&&o.s>=1&&o.s<=12?o.s:0,m:Array.isArray(o.m)?o.m.filter(Number.isInteger).slice(0,12):[],l:o.l,d:o.d,v:o.v||1,f:o.f.slice(0,20).map(f=>[String(f[0]||'main.py').slice(0,40),String(f[1]||'')])};
- document.body.classList.remove('home');document.body.classList.add('sv');snowSync();closeMenu();
- cur=shared.l;files=shared.f.map(f=>[f[0],f[1]]);file=0;ta.readOnly=true;
- renderShared();loadEditor();CON.clear();TK.reset();TT.reset();R.ui();window.scrollTo(0,0);
- preloadPy();
-}
-function renderShared(){
- const l=LESSONS[shared.l],dt=shared.d?new Date(shared.d).toLocaleString('uk-UA',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
- $('#lesson').innerHTML='<div class="card svh"><span class="meta">Робота учня</span><div class="who">'+esc(shared.n)+(shared.k?' <span class="kl">'+esc(shared.k)+'</span>':'')+'</div>'+(shared.s?'<div class="svs"><b>'+shared.s+'</b> з 12'+(shared.m&&shared.m.length?' · не виконано: '+shared.m.join(', '):' · усі вимоги виконано')+'</div>':'')+'<div class="meta">'+(shared.v!==(COURSE.ver||1)?'Попередня версія курсу':esc(l.t))+(dt?' · '+dt:'')+'</div>'+
- '<div class="acts"><button class="btn pr" id="svEd">Відкрити в редакторі</button><button class="btn" id="svX">Закрити перегляд</button></div></div>'+
- (shared.v!==(COURSE.ver||1)?'<div class="card task"><p>Робота з попередньої версії курсу: завдання уроку відтоді змінилося.</p></div>':'<div class="card task"><p class="tq">'+esc(l.task)+'</p>'+
- (l.io?'<h3 class="sub">Як має працювати</h3><pre class="io">'+esc(l.io)+'</pre>':'')+
- '<h3 class="sub">Вимоги</h3><ul>'+l.ok.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>');
- $('#lw').scrollTop=0;pgzUI(l);
- let armed=false;
- $('#svEd').onclick=e=>{
-  if(!armed){armed=true;e.target.textContent='Замінити мій код цього уроку?';return}
-  store.set(codeKey(shared.l),shared.f);store.set('cur',shared.l);location.hash='course';
- };
- $('#svX').onclick=()=>{history.pushState(null,'',location.pathname+location.search);route()};
-}
-applyUI();if(ui.lc)setLc(ui.lc);
-files=getFiles(cur);renderNav();renderLesson();loadEditor();route();
-
-/* ---------- Офлайн-режим (PWA) ---------- */
-(()=>{
- if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
- const PYFILES=['pyodide.js','pyodide.asm.js','pyodide.asm.wasm','python_stdlib.zip','pyodide-lock.json'];
- const warm=reg=>{
-  const w=reg&&(reg.active||reg.waiting||reg.installing);if(!w||!navigator.onLine)return;
-  const fontCss=[...document.querySelectorAll('link[rel="stylesheet"]')].map(l=>l.href).filter(h=>/^https?:/.test(h));
-  w.postMessage({type:'warm',urls:PYFILES.map(f=>PYO+f),fontCss});
- };
- addEventListener('load',()=>{
-  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})
-   .then(()=>navigator.serviceWorker.ready).then(reg=>{
-    warm(reg);
-    addEventListener('online',()=>{reg.update().catch(()=>{});warm(reg)});
-   }).catch(()=>{});
-  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
- });
-})();
-
-/* ---------- Встановлення як застосунок ---------- */
-(()=>{
- const ib=$('#instB'),go=$('#instGo'),sec=$('#instM'),insm=$('#insm');
- const ua=navigator.userAgent,
-  ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
-  mac=!ios&&/Macintosh/.test(ua)&&/Safari/.test(ua)&&!/Chrome|Chromium|Edg|OPR|Firefox/.test(ua),
-  ff=/Firefox|FxiOS/.test(ua),andr=/Android/.test(ua);
- const standalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true;
- const ok=/^https?:$/.test(location.protocol);
- let dp=null;
- const ic=d=>'<span class="ki"><svg viewBox="0 0 24 24">'+d+'</svg></span>';
- const SH=ic('<path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/>'),PL=ic('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>'),DOT=ic('<path d="M12 6h.01M12 12h.01M12 18h.01"/>');
- function help(){
-  let h;
-  if(ios)h='<p>У Safari на iPhone чи iPad:</p><ol><li>Натисни '+SH+' <b>Поділитися</b> внизу або вгорі екрана.</li><li>Обери '+PL+' <b>На екран «Додому»</b> (прогорни список донизу).</li><li>Натисни <b>Додати</b>.</li></ol>';
-  else if(mac)h='<p>У Safari на Mac:</p><ol><li>Відкрий меню <b>Файл</b> або натисни '+SH+' <b>Поділитися</b>.</li><li>Обери <b>Додати в Dock</b>.</li></ol>';
-  else if(ff&&!andr)h='<p>Firefox на комп\'ютері поки не вміє встановлювати сайти як застосунки. Відкрий курс у <b>Chrome</b> або <b>Edge</b> і натисни кнопку встановлення ще раз.</p>';
-  else if(andr)h='<p>На Android:</p><ol><li>Відкрий меню браузера '+DOT+'.</li><li>Обери <b>Додати на головний екран</b> або <b>Встановити застосунок</b>.</li></ol>';
-  else h='<p>У Chrome або Edge:</p><ol><li>Натисни значок встановлення праворуч в адресному рядку або відкрий меню '+DOT+'.</li><li>Обери <b>Встановити «Python з нуля»</b> (в Edge: <b>Застосунки → Установити цей сайт як застосунок</b>).</li></ol>';
-  $('#insBody').innerHTML=h;
- }
- function openHelp(){help();if(!modal.hidden)modal.hidden=true;insm.hidden=false;$('#insclose').focus()}
- function closeHelp(){insm.hidden=true;(ib.hidden?$('#info'):ib).focus()}
- function sync(){
-  const inst=standalone();
-  sec.hidden=inst||!ok;
-  ib.hidden=inst||!ok||!(dp||ios);
- }
- async function install(){
-  if(!dp){openHelp();return}
-  const p=dp;dp=null;p.prompt();
-  try{const r=await p.userChoice;if(r&&r.outcome==='accepted'){modal.hidden=true}}catch(e){}
-  sync();
- }
- ib.onclick=install;go.onclick=install;
- $('#insclose').onclick=closeHelp;insm.onclick=e=>{if(e.target===insm)closeHelp()};
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!insm.hidden)closeHelp()});
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;sync()});
- addEventListener('appinstalled',()=>{dp=null;modal.hidden=true;insm.hidden=true;sync();toast('Застосунок встановлено')});
- matchMedia('(display-mode: standalone)').addEventListener?.('change',sync);
- sync();
-})();
