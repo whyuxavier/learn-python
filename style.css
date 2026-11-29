@@ -69,20 +69,17 @@ pre code{background:none;border:0;padding:0;font-size:inherit}
 .hero h1 span{color:var(--ac)}
 .lead{font-size:17px;color:var(--mu);margin:0 0 26px;max-width:560px}
 .cmds{display:flex;flex-direction:column;gap:8px;max-width:560px}
-.cmd{display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;padding:13px 18px;border:1px solid var(--bd2);border-radius:12px;background:var(--pn);transition:border-color .15s,transform .15s,box-shadow .15s}
+.cmd{display:flex;align-items:center;gap:14px;text-align:left;padding:13px 18px;border:1px solid var(--bd2);border-radius:12px;background:var(--pn);transition:border-color .15s,transform .15s,box-shadow .15s}
 .cmd:hover{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}
 .cmd:active{transform:translateY(1px)}
+.cmd svg{width:20px;height:20px;color:var(--mu)}
 .cmd .cd{font-size:16.5px;font-weight:700;color:var(--tx)}
-.cmd:hover .cd{color:var(--ac)}
-.tc{font-family:var(--mono);font-size:13px;color:var(--mu);white-space:nowrap;text-align:right}
-.tc .pr{color:var(--ok);font-weight:700}
-#hNew{border-color:var(--ac)}#hNew .cd{color:var(--ac)}
+.cmd:hover .cd,.cmd:hover svg{color:var(--ac)}
+#hNew{border-color:var(--ac)}#hNew .cd,#hNew svg{color:var(--ac)}
 .learn{margin-top:22px;max-width:560px}
-.lh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}
-.lh .lt{font-size:15.5px;font-weight:700;color:var(--tx)}
+.lh{margin:0 0 10px;font-size:15.5px;font-weight:700}
 .grades{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.gr{display:flex;flex-direction:column;gap:1px;padding:11px 14px;border:1px solid var(--bd2);border-radius:12px;background:var(--pn);text-decoration:none;color:var(--tx);transition:border-color .15s,box-shadow .15s}
-.gr b{font-size:16px}.gr span{font-size:12.5px;color:var(--mu);line-height:1.35}
+.gr{display:flex;align-items:center;justify-content:center;padding:12px 10px;border:1px solid var(--bd2);border-radius:12px;background:var(--pn);text-decoration:none;color:var(--tx);font-weight:700;font-size:16px;transition:border-color .15s,box-shadow .15s}
 .gr:hover{border-color:var(--ac2);box-shadow:0 0 0 3px rgba(255,212,59,.14)}
 .hero-art{min-width:0}
 .art{width:100%;height:auto;display:block;stroke:none;stroke-width:1.5;filter:drop-shadow(0 24px 50px rgba(0,0,0,.28))}
@@ -295,11 +292,12 @@ pre.io{white-space:pre-wrap;font-size:12px;background:var(--cn);margin:4px 0 0}
 .seg button[aria-pressed=true]{background:var(--ac);color:#fff}
 .seg span{min-width:26px;text-align:center;font-family:var(--mono);font-size:13px}
 .seg.full{display:flex;margin:12px 0}.seg.full button{flex:1}
-.rules{margin:0;padding-left:18px;font-size:14px}.rules li{margin:7px 0}
+.rules{margin:0;padding:0;list-style:none;font-size:14px}.rules li{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.rules li>svg{width:17px;height:17px;color:var(--ac);margin-top:2px}.rules .bolt{width:13px;height:13px;color:var(--ac2);vertical-align:-1px}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}.keys dt{white-space:nowrap}.keys dd{margin:0;color:var(--mu)}
-.plinks{display:flex;flex-direction:column;gap:6px}
-.plinks a{display:flex;align-items:baseline;gap:10px;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;text-decoration:none;color:var(--tx)}
-.plinks a:hover{border-color:var(--ac2)}.plinks span{color:var(--mu);font-size:13px}
+.plinks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.plinks a{padding:9px 6px;border:1px solid var(--bd);border-radius:10px;text-decoration:none;color:var(--tx);font-weight:700;text-align:center;font-size:14px}
+.plinks a:hover{border-color:var(--ac2)}
+.seg button svg{width:16px;height:16px;display:block}
 .ghb{display:flex;align-items:center;gap:10px;margin:18px 0 12px;padding:12px 14px;border:1px solid var(--bd2);border-radius:12px;text-decoration:none;color:var(--tx);font-weight:700}
 .ghb:hover{border-color:var(--ac)}.ghb span{flex:1}.ghb .gh{width:22px;height:22px}
 
@@ -351,10 +349,9 @@ pre.io{white-space:pre-wrap;font-size:12px;background:var(--cn);margin:4px 0 0}
  .top{padding:12px 16px}
  .hero{padding:4px 16px 36px;gap:28px}
  .lead{font-size:15.5px}
- .cmd{padding:12px 14px;gap:10px}
+ .cmd{padding:12px 14px;gap:12px}
  .cmd .cd{font-size:15.5px}
- .tc{font-size:11.5px}
- .grades{gap:6px}.gr{padding:9px 10px}.gr b{font-size:15px}.gr span{font-size:11.5px}
+ .grades{gap:6px}.gr{padding:11px 6px;font-size:15px}
  .view{padding:14px}
 }
 @media (pointer:coarse){.fa{display:flex}}

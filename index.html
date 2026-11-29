@@ -61,6 +61,9 @@
  <symbol id="i-gh" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z" style="fill:currentColor;stroke:none"/></symbol>
  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
  <symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
  <symbol id="i-win" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></symbol>
 </svg>
 
@@ -76,17 +79,17 @@
    <h1>Пиши й запускай <span>Python</span> просто в браузері</h1>
    <p class="lead">Редактор коду з консоллю, кількома файлами, зображеннями, вікнами tkinter і графікою turtle. А ще — завдання з курсів «Python з нуля», щоб тренуватися самостійно. Нічого не треба встановлювати.</p>
    <div class="cmds" role="group" aria-label="Почати роботу">
-    <button class="cmd" id="hNew"><span class="cd">Створити новий файл</span><span class="tc" aria-hidden="true"><span class="pr">$</span> touch main.py</span></button>
-    <button class="cmd" id="hOpen"><span class="cd">Відкрити файл з комп'ютера</span><span class="tc" aria-hidden="true"><span class="pr">$</span> open ~/файл.py</span></button>
-    <button class="cmd" id="hTasks"><span class="cd">Завдання з курсів</span><span class="tc" aria-hidden="true"><span class="pr">$</span> python tasks.py</span></button>
-    <button class="cmd" id="hCont" hidden><span class="cd" id="hContT">Продовжити роботу</span><span class="tc" aria-hidden="true"><span class="pr">$</span> code ~/мої-файли</span></button>
+    <button class="cmd" id="hNew"><svg><use href="#i-plus"/></svg><span class="cd">Створити новий файл</span></button>
+    <button class="cmd" id="hOpen"><svg><use href="#i-up"/></svg><span class="cd">Відкрити файл</span></button>
+    <button class="cmd" id="hTasks"><svg><use href="#i-task"/></svg><span class="cd">Завдання з курсів</span></button>
+    <button class="cmd" id="hCont" hidden><svg><use href="#i-files"/></svg><span class="cd" id="hContT">Продовжити роботу</span></button>
    </div>
    <div class="learn">
-    <p class="lh"><span class="lt">Навчання з нуля — обери свій клас</span><span class="tc" aria-hidden="true"><span class="pr">$</span> learn --клас</span></p>
+    <p class="lh">Обери клас</p>
     <div class="grades">
-     <a class="gr" href="../learn-python-7/"><b>7 клас</b><span>Python з нуля</span></a>
-     <a class="gr" href="../learn-python-8/"><b>8 клас</b><span>Основи й графічний інтерфейс</span></a>
-     <a class="gr" href="../learn-python-9/"><b>9 клас</b><span>Списки, рядки, файли, ігри</span></a>
+     <a class="gr" href="../learn-python-7/" title="Курс «Python з нуля» для 7 класу">7 клас</a>
+     <a class="gr" href="../learn-python-8/" title="Курс «Python з нуля» для 8 класу">8 клас</a>
+     <a class="gr" href="../learn-python-9/" title="Курс «Python з нуля» для 9 класу">9 клас</a>
     </div>
    </div>
   </div>
@@ -253,50 +256,43 @@
  <div class="pnh"><b>Панель керування</b><button class="ib" id="pnX" aria-label="Закрити панель"><svg><use href="#i-x"/></svg></button></div>
  <div class="pnb">
   <section class="pns" id="pAbout">
-   <h2>Про Python Майстерню</h2>
-   <p><b>Python Майстерня</b> — безкоштовний онлайн-редактор Python українською, що працює просто в браузері — на комп'ютері, планшеті чи телефоні. Код виконує справжній Python (Pyodide), тож працюють <code>input()</code>, файли, модулі, вікна <b>tkinter</b> і графіка <b>turtle</b>, а також бібліотеки на кшталт numpy, matplotlib і Pillow.</p>
-   <p>Файли зберігаються у твоєму браузері. Щоб забрати їх з собою — <b>Файл → Зберегти на комп'ютер</b> або <b>Зберегти всі файли (.zip)</b>.</p>
+   <h2>Про програму</h2>
+   <p><b>Python Майстерня</b> — безкоштовний редактор Python у браузері. Працюють <code>input()</code>, файли, модулі, tkinter, turtle, numpy, matplotlib і Pillow. Файли зберігаються в цьому браузері.</p>
   </section>
   <section class="pns">
    <h2>Налаштування</h2>
-   <div class="set"><span>Тема</span><div class="seg" id="pTheme"><button data-a="th-dark">Темна</button><button data-a="th-light">Світла</button></div></div>
-   <div class="set"><span>Розмір шрифту коду</span><div class="seg"><button data-a="fs-" aria-label="Менший шрифт">A−</button><span id="fsV">14</span><button data-a="fs+" aria-label="Більший шрифт">A+</button></div></div>
-   <label class="set sw"><span>Підказки під час введення</span><input type="checkbox" id="acT2" checked><i aria-hidden="true"></i></label>
+   <div class="set"><span>Тема</span><div class="seg" id="pTheme"><button data-a="th-dark" aria-label="Темна тема" title="Темна"><svg><use href="#i-moon"/></svg></button><button data-a="th-light" aria-label="Світла тема" title="Світла"><svg><use href="#i-sun"/></svg></button></div></div>
+   <div class="set"><span>Шрифт коду</span><div class="seg"><button data-a="fs-" aria-label="Менший шрифт" title="Менший">A−</button><span id="fsV">14</span><button data-a="fs+" aria-label="Більший шрифт" title="Більший">A+</button></div></div>
+   <label class="set sw"><span>Підказки в коді</span><input type="checkbox" id="acT2" checked><i aria-hidden="true"></i></label>
   </section>
   <section class="pns" id="pRules">
    <h2>Як користуватися</h2>
    <ul class="rules">
-    <li><b>Запуск:</b> кнопка <b>Запустити</b> або <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. Запускається відкритий файл <code>.py</code>.</li>
-    <li><b>Консоль</b> внизу показує результат. Коли програма просить <code>input()</code>, введи відповідь у консолі й натисни <kbd>Enter</kbd>. Після запуску в рядку <code>&gt;&gt;&gt;</code> можна виконувати окремі команди.</li>
-    <li><b>Кілька файлів:</b> створюй модулі й підключай їх через <code>import</code>. Текстові файли (.txt, .csv, .json) читай через <code>open()</code>; файли, які створить програма, з'являться в списку.</li>
-    <li><b>Зображення:</b> додай .png / .gif / .jpg і покажи у вікні: <code>tkinter.PhotoImage(file="кіт.png")</code>. Графіки matplotlib і <code>Image.show()</code> з Pillow з'являються в консолі.</li>
-    <li><b>Завдання:</b> вкладка <b>Завдання</b> — обери клас і завдання, натисни <b>Вставити заготовку</b> й розв'язуй. Вимоги з ⚡ перевіряються автоматично.</li>
-    <li><b>Поділитися:</b> кнопка з ланцюжком створює посилання з кодом — його можна надіслати вчителю чи другові.</li>
-    <li>Помилки пояснюються українською: натисни на повідомлення, щоб перейти до потрібного рядка.</li>
+    <li><svg><use href="#i-play"/></svg><span><b>Запустити</b> — виконує відкритий файл <code>.py</code>.</span></li>
+    <li><svg><use href="#i-term"/></svg><span>Консоль: відповідай на <code>input()</code>, а в <code>&gt;&gt;&gt;</code> пробуй окремі команди.</span></li>
+    <li><svg><use href="#i-files"/></svg><span>Кілька файлів: <code>import</code> модулів, <code>open()</code> для .txt і .csv.</span></li>
+    <li><svg><use href="#i-img"/></svg><span>Картинки: <code>PhotoImage(file="кіт.png")</code>.</span></li>
+    <li><svg><use href="#i-task"/></svg><span><b>Завдання</b> → «Вставити заготовку». Вимоги з <svg class="bolt"><use href="#i-bolt"/></svg> перевіряються самі.</span></li>
+    <li><svg><use href="#i-link"/></svg><span>Посилання з кодом — щоб здати роботу.</span></li>
    </ul>
   </section>
   <section class="pns" id="pKeys">
-   <h2>Гарячі клавіші</h2>
+   <h2>Клавіші</h2>
    <dl class="keys">
-    <dt><kbd>Ctrl</kbd>+<kbd>Enter</kbd> / <kbd>F5</kbd></dt><dd>Запустити</dd>
-    <dt><kbd>Ctrl</kbd>+<kbd>S</kbd></dt><dd>Зберегти файл на комп'ютер</dd>
-    <dt><kbd>Ctrl</kbd>+<kbd>O</kbd></dt><dd>Відкрити файл з комп'ютера</dd>
+    <dt><kbd>Ctrl</kbd>+<kbd>Enter</kbd></dt><dd>Запустити</dd>
+    <dt><kbd>Ctrl</kbd>+<kbd>S</kbd></dt><dd>Зберегти на ПК</dd>
+    <dt><kbd>Ctrl</kbd>+<kbd>O</kbd></dt><dd>Відкрити з ПК</dd>
     <dt><kbd>Alt</kbd>+<kbd>N</kbd></dt><dd>Новий файл</dd>
-    <dt><kbd>Ctrl</kbd>+<kbd>/</kbd></dt><dd>Закоментувати рядки</dd>
-    <dt><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></dt><dd>Відступ</dd>
-    <dt><kbd>↑</kbd> <kbd>↓</kbd> у <code>&gt;&gt;&gt;</code></dt><dd>Попередні команди</dd>
+    <dt><kbd>Ctrl</kbd>+<kbd>/</kbd></dt><dd>Коментар</dd>
+    <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Попередні команди в <code>&gt;&gt;&gt;</code></dd>
    </dl>
   </section>
   <section class="pns">
-   <h2>Навчання</h2>
-   <div class="plinks">
-    <a href="../learn-python-7/"><b>7 клас</b><span>Python з нуля</span></a>
-    <a href="../learn-python-8/"><b>8 клас</b><span>Основи Python і графічний інтерфейс</span></a>
-    <a href="../learn-python-9/"><b>9 клас</b><span>Списки, рядки, словники, файли та ігри</span></a>
-   </div>
+   <h2>Курси «Python з нуля»</h2>
+   <div class="plinks"><a href="../learn-python-7/">7 клас</a><a href="../learn-python-8/">8 клас</a><a href="../learn-python-9/">9 клас</a></div>
   </section>
-  <a class="ghb" href="https://github.com/whyuxavier/learn-python" target="_blank" rel="noopener noreferrer"><svg class="gh"><use href="#i-gh"/></svg><span>Репозиторій на GitHub</span><svg class="star"><use href="#i-star"/></svg></a>
-  <button class="btn wide" id="instB" hidden><svg><use href="#i-down"/></svg>Встановити як застосунок</button>
+  <a class="ghb" href="https://github.com/whyuxavier/learn-python" target="_blank" rel="noopener noreferrer"><svg class="gh"><use href="#i-gh"/></svg><span>GitHub</span><svg class="star"><use href="#i-star"/></svg></a>
+  <button class="btn wide" id="instB" hidden><svg><use href="#i-down"/></svg>Встановити застосунок</button>
  </div>
 </aside>
 
