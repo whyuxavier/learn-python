@@ -1,4 +1,4 @@
-/* learn-python — редактор Python у браузері: файли, вкладки, консоль >>>, завдання з курсів, посилання з кодом.
+/* Python Майстерня (learn-python) — редактор Python у браузері: файли, вкладки, консоль >>>, завдання з курсів, посилання з кодом.
    Рушій виконання (Pyodide, tkinter, turtle, підказки) — у engine.js. */
 
 /* ---------- файли ---------- */
@@ -263,7 +263,7 @@ async function saveAll(){
  }
  const cdLen=cd.reduce((s,x)=>s+(x.byteLength||x.length),0);
  const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,WS.files.length,true);e.setUint16(10,WS.files.length,true);e.setUint32(12,cdLen,true);e.setUint32(16,off,true);
- dlBlob(new Blob([...parts,...cd,e.buffer],{type:'application/zip'}),'learn-python.zip');toast('Збережено архів learn-python.zip');
+ dlBlob(new Blob([...parts,...cd,e.buffer],{type:'application/zip'}),'python-maisternia.zip');toast('Збережено архів python-maisternia.zip');
 }
 /* завантаження файлів з комп'ютера */
 const readAs=(file,how)=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);how==='t'?r.readAsText(file):r.readAsDataURL(file)});

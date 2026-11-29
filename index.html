@@ -3,22 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>learn-python — редактор Python у браузері</title>
+<title>Python Майстерня — онлайн-редактор Python українською</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171b24'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%235b9cf5' stroke-opacity='.45' stroke-width='2'/%3E%3Cpath d='M15 22l11 10-11 10' fill='none' stroke='%235b9cf5' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='31' y='39' width='18' height='6' rx='3' fill='%23ffd43b'/%3E%3C/svg%3E">
-<meta name="description" content="learn-python — безкоштовний редактор Python українською просто в браузері: кілька файлів, консоль, зображення, tkinter і turtle, завдання з курсів для 7, 8 і 9 класу.">
+<meta name="description" content="Python Майстерня — безкоштовний онлайн-редактор і компілятор Python українською просто в браузері, без встановлення: кілька файлів, консоль, зображення, tkinter і turtle, завдання з курсів для 7, 8 і 9 класу.">
 <link rel="canonical" href="https://whyuxavier.github.io/learn-python/">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f1117">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="learn-python">
+<meta name="apple-mobile-web-app-title" content="Python Майстерня">
+<meta name="application-name" content="Python Майстерня">
+<meta property="og:site_name" content="Python Майстерня">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="uk_UA">
-<meta property="og:title" content="learn-python — редактор Python у браузері">
+<meta property="og:title" content="Python Майстерня — онлайн-редактор Python українською">
 <meta property="og:description" content="Пиши й запускай Python без встановлення: файли, консоль, зображення, завдання з курсів 7–9 класу.">
 <meta property="og:url" content="https://whyuxavier.github.io/learn-python/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"learn-python","description":"Редактор Python у браузері українською: кілька файлів, консоль, зображення, tkinter і turtle, завдання з курсів «Python з нуля».","inLanguage":"uk","url":"https://whyuxavier.github.io/learn-python/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"author":{"@type":"Person","name":"Олександр Мрочко","url":"https://github.com/whyuxavier"},"offers":{"@type":"Offer","price":"0","priceCurrency":"UAH"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Python Майстерня","alternateName":["Пайтон Майстерня","learn-python"],"description":"Редактор Python у браузері українською: кілька файлів, консоль, зображення, tkinter і turtle, завдання з курсів «Python з нуля».","inLanguage":"uk","url":"https://whyuxavier.github.io/learn-python/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"author":{"@type":"Person","name":"Олександр Мрочко","url":"https://github.com/whyuxavier"},"offers":{"@type":"Offer","price":"0","priceCurrency":"UAH"}}</script>
 <script>
 /* старі адреси курсу 8 класу (раніше він був тут) — переадресація на learn-python-8 / learn-python-9 */
 (function(){var h=location.hash,m=/^#(8|9)-urok-\d+$/.exec(h);
@@ -65,7 +67,7 @@
 <!-- ================= ГОЛОВНА ================= -->
 <div id="home" class="home">
  <header class="top">
-  <a class="brand" href="./" aria-label="learn-python — на головну"><span class="bl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8l5 4-5 4"/><path d="M12 17h7" class="y"/></svg></span><b>learn-python</b></a>
+  <a class="brand" href="./" aria-label="Python Майстерня — на головну"><span class="bl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8l5 4-5 4"/><path d="M12 17h7" class="y"/></svg></span><b>Python Майстерня</b></a>
   <span class="grow"></span>
   <button class="ib" data-panel aria-label="Панель керування" title="Панель керування" aria-controls="panel" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
  </header>
@@ -74,13 +76,13 @@
    <h1>Пиши й запускай <span>Python</span> просто в браузері</h1>
    <p class="lead">Редактор коду з консоллю, кількома файлами, зображеннями, вікнами tkinter і графікою turtle. А ще — завдання з курсів «Python з нуля», щоб тренуватися самостійно. Нічого не треба встановлювати.</p>
    <div class="cmds" role="group" aria-label="Почати роботу">
-    <button class="cmd" id="hNew"><span class="pr" aria-hidden="true">$</span><code>touch main.py</code><span class="cd">Створити новий файл</span></button>
-    <button class="cmd" id="hOpen"><span class="pr" aria-hidden="true">$</span><code>open ~/файл.py</code><span class="cd">Відкрити файл з комп'ютера</span></button>
-    <button class="cmd" id="hTasks"><span class="pr" aria-hidden="true">$</span><code>python tasks.py</code><span class="cd">Завдання з курсів</span></button>
-    <button class="cmd" id="hCont" hidden><span class="pr" aria-hidden="true">$</span><code>code ~/мої-файли</code><span class="cd" id="hContT">Продовжити роботу</span></button>
+    <button class="cmd" id="hNew"><span class="cd">Створити новий файл</span><span class="tc" aria-hidden="true"><span class="pr">$</span> touch main.py</span></button>
+    <button class="cmd" id="hOpen"><span class="cd">Відкрити файл з комп'ютера</span><span class="tc" aria-hidden="true"><span class="pr">$</span> open ~/файл.py</span></button>
+    <button class="cmd" id="hTasks"><span class="cd">Завдання з курсів</span><span class="tc" aria-hidden="true"><span class="pr">$</span> python tasks.py</span></button>
+    <button class="cmd" id="hCont" hidden><span class="cd" id="hContT">Продовжити роботу</span><span class="tc" aria-hidden="true"><span class="pr">$</span> code ~/мої-файли</span></button>
    </div>
    <div class="learn">
-    <p class="lh"><span class="pr" aria-hidden="true">$</span><code>learn --клас</code><span>Навчання з нуля — обери свій клас:</span></p>
+    <p class="lh"><span class="lt">Навчання з нуля — обери свій клас</span><span class="tc" aria-hidden="true"><span class="pr">$</span> learn --клас</span></p>
     <div class="grades">
      <a class="gr" href="../learn-python-7/"><b>7 клас</b><span>Python з нуля</span></a>
      <a class="gr" href="../learn-python-8/"><b>8 клас</b><span>Основи й графічний інтерфейс</span></a>
@@ -133,7 +135,7 @@
 <!-- ================= РЕДАКТОР ================= -->
 <div id="ide" class="ide" hidden>
  <header class="ibar">
-  <a class="brand sm" href="./" id="toHome" aria-label="learn-python — на головну" title="На головну"><span class="bl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8l5 4-5 4"/><path d="M12 17h7" class="y"/></svg></span><b>learn-python</b></a>
+  <a class="brand sm" href="./" id="toHome" aria-label="Python Майстерня — на головну" title="На головну"><span class="bl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8l5 4-5 4"/><path d="M12 17h7" class="y"/></svg></span><b>Python Майстерня</b></a>
   <button class="ib only-m" id="sideBtn" aria-label="Файли й завдання" title="Файли й завдання" aria-controls="side" aria-expanded="false"><svg><use href="#i-files"/></svg></button>
   <nav class="menubar" id="menubar" aria-label="Меню редактора">
    <div class="mb"><button class="mbb" data-m="file" aria-haspopup="true" aria-expanded="false">Файл</button>
@@ -178,7 +180,7 @@
     </div></div>
    <div class="mb"><button class="mbb" data-m="help" aria-haspopup="true" aria-expanded="false">Про програму</button>
     <div class="dd" data-m="help" hidden>
-     <button class="mi" data-a="about">Про learn-python</button>
+     <button class="mi" data-a="about">Про Python Майстерню</button>
      <button class="mi" data-a="keys">Гарячі клавіші</button>
      <button class="mi" data-a="howfiles">Як працювати з файлами</button>
      <hr>
@@ -251,8 +253,8 @@
  <div class="pnh"><b>Панель керування</b><button class="ib" id="pnX" aria-label="Закрити панель"><svg><use href="#i-x"/></svg></button></div>
  <div class="pnb">
   <section class="pns" id="pAbout">
-   <h2>Про learn-python</h2>
-   <p>Безкоштовний редактор Python українською, що працює просто в браузері — на комп'ютері, планшеті чи телефоні. Код виконує справжній Python (Pyodide), тож працюють <code>input()</code>, файли, модулі, вікна <b>tkinter</b> і графіка <b>turtle</b>, а також бібліотеки на кшталт numpy, matplotlib і Pillow.</p>
+   <h2>Про Python Майстерню</h2>
+   <p><b>Python Майстерня</b> — безкоштовний онлайн-редактор Python українською, що працює просто в браузері — на комп'ютері, планшеті чи телефоні. Код виконує справжній Python (Pyodide), тож працюють <code>input()</code>, файли, модулі, вікна <b>tkinter</b> і графіка <b>turtle</b>, а також бібліотеки на кшталт numpy, matplotlib і Pillow.</p>
    <p>Файли зберігаються у твоєму браузері. Щоб забрати їх з собою — <b>Файл → Зберегти на комп'ютер</b> або <b>Зберегти всі файли (.zip)</b>.</p>
   </section>
   <section class="pns">

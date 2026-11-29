@@ -1,7 +1,7 @@
 {
   "id": "/learn-python/",
-  "name": "learn-python — редактор Python",
-  "short_name": "learn-python",
+  "name": "Python Майстерня — онлайн-редактор Python",
+  "short_name": "Python Майстерня",
   "description": "Редактор Python у браузері українською: кілька файлів, консоль, зображення, tkinter і turtle, завдання з курсів 7–9 класу. Працює й без інтернету.",
   "lang": "uk",
   "dir": "ltr",
