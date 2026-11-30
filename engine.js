@@ -935,10 +935,12 @@ const TSH={
 const TT={
  win:null,wrap:null,cv:null,ov:null,ctx:null,octx:null,W:700,H:520,bg:'white',q:[],items:[],tur:new Map(),tracer:1,raf:0,keys:false,cur:null,dpr:1,
  alive(){return false},
- reset(){this.stopAnim();if(this.wrap)this.wrap.remove();this.win=null;this.wrap=null;this.items=[];this.tur.clear();this.q=[];this.keys=false;this.cur=null;this.tracer=1},
+ reset(){this.stopAnim();if(this.wrap)this.wrap.remove();if(this.hostEl){this.cv&&this.cv.remove();this.ov&&this.ov.remove();this.hostEl.classList.remove('tt-host')}this.hostEl=null;this.hosted=false;this.win=null;this.wrap=null;this.items=[];this.tur.clear();this.q=[];this.keys=false;this.cur=null;this.tracer=1},
  stopAnim(){cancelAnimationFrame(this.raf);this.raf=0;this.q=[];this.cur=null},
  screen(c){
   this.reset();this.W=c.w;this.H=c.h;this.bg=c.bg;
+  const host=c.host!=null?TK.node(c.host):null;
+  if(host&&host.el){this.host(c,host);return}
   const wrap=el('div','tkwrap'),w=el('div','tkw'),t=el('div','tkt'),b=el('div','tkb tt');
   w.tabIndex=0;w.setAttribute('role','application');
   t.innerHTML=FEATHER+'<span></span><button aria-label="Закрити вікно" title="Закрити">'+XI+'</button>';
@@ -955,13 +957,30 @@ const TT={
    const kv=keyEv(e);LP.emit({ev:'tkey',k,keysym:kv.keysym,char:kv.char})};
   w.addEventListener('keydown',e=>key(e,'down'));w.addEventListener('keyup',e=>key(e,'up'));
  },
+ /* TurtleScreen(canvas): малюємо прямо в полотні tkinter, без окремого вікна */
+ host(c,n){
+  let r=n;while(r&&!r.win)r=TK.node(r.parent);
+  const b=n.el;this.hosted=true;this.hostEl=b;b.classList.add('tt-host');
+  this.cv=el('canvas','tt-cv');this.ov=el('canvas','tt-cv');b.append(this.cv,this.ov);
+  this.win=r?r.el:b;this.wrap=null;this.box=b;this.ttl=null;
+  this.ctx=this.cv.getContext('2d');this.octx=this.ov.getContext('2d');
+  if(c.bg)b.style.background=c.bg;
+  this.size(c.w,c.h);
+  b.addEventListener('pointerdown',e=>{if(!this.hosted||this.hostEl!==b)return;const rc=b.getBoundingClientRect();
+   const x=(e.clientX-rc.left)*this.W/rc.width-this.W/2,y=this.H/2-(e.clientY-rc.top)*this.H/rc.height;
+   LP.emit({ev:'tclick',x:Math.round(x*100)/100,y:Math.round(y*100)/100,b:e.button+1})});
+  const key=(e,k)=>{if(!this.keys||!this.hosted)return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();if(e.repeat&&k==='up')return;
+   const kv=keyEv(e);LP.emit({ev:'tkey',k,keysym:kv.keysym,char:kv.char})};
+  this.win.addEventListener('keydown',e=>key(e,'down'));this.win.addEventListener('keyup',e=>key(e,'up'));
+ },
  size(w,h){
   this.W=w;this.H=h;this.dpr=Math.min(2,window.devicePixelRatio||1);
   for(const c of [this.cv,this.ov]){c.width=Math.round(w*this.dpr);c.height=Math.round(h*this.dpr)}
-  this.box.style.width=w+'px';this.box.style.height=h+'px';
+  if(this.hosted){for(const c of [this.cv,this.ov]){c.style.width=w+'px';c.style.height=h+'px'}}
+  else{this.box.style.width=w+'px';this.box.style.height=h+'px'}
   this.redraw();this.fit();
  },
- fit(){if(!this.win)return;const avail=Math.max(120,winsEl.clientWidth-28),w=this.win.offsetWidth,h=this.win.offsetHeight,sc=Math.min(1,avail/w);
+ fit(){if(!this.win||this.hosted)return;const avail=Math.max(120,winsEl.clientWidth-28),w=this.win.offsetWidth,h=this.win.offsetHeight,sc=Math.min(1,avail/w);
   this.win.style.transform=sc<1?'scale('+sc+')':'';this.wrap.style.width=Math.ceil(w*sc)+'px';this.wrap.style.height=Math.ceil(h*sc)+'px'},
  X(x){return this.W/2+x},Y(y){return this.H/2-y},
  push(ops){if(!this.win)return;this.q.push(...ops);if(!this.raf)this.raf=requestAnimationFrame(t=>this.frame(t))},
@@ -1009,7 +1028,7 @@ const TT={
    case 'clearall':this.items=[];this.tur.clear();this.bg='white';this.redraw();break;
    case 'bg':this.bg=op.c;this.redraw();break;
    case 'size':this.size(op.w,op.h);break;
-   case 'title':this.ttl.textContent=op.t;break;
+   case 'title':if(this.ttl)this.ttl.textContent=op.t;break;
    case 'tracer':this.tracer=op.n;break;
    case 'keys':case 'listen':this.keys=true;KP.update();if(!matchMedia('(pointer:coarse)').matches)this.win.focus({preventScroll:true});break;
    case 'bye':this.reset();break;
@@ -1026,7 +1045,7 @@ const TT={
  },
  redraw(){
   if(!this.ctx)return;const g=this.ctx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,this.cv.width,this.cv.height);
-  g.fillStyle=this.bg;g.fillRect(0,0,this.cv.width,this.cv.height);
+  if(this.hosted)this.hostEl.style.background=this.bg;else{g.fillStyle=this.bg;g.fillRect(0,0,this.cv.width,this.cv.height)}
   this.items.forEach(it=>this.drawItem(it));this.drawTurtles();
  },
  shape(g,t){

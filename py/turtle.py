@@ -88,7 +88,8 @@ def _r(v):
 
 
 class _Screen:
-    def __init__(self):
+    def __init__(self, cv=None):
+        self._cv = cv
         self._w, self._h = 700, 520
         self._bg = 'white'
         self._title = 'Python Turtle Graphics'
@@ -99,7 +100,19 @@ class _Screen:
         self._tracer = 1
         self._cmode = 1.0
         self._mode = 'standard'
-        _B.send('tscreen', w=self._w, h=self._h, bg=self._bg, t=self._title)
+        host = getattr(cv, '_id', None) if cv is not None else None
+        if host is not None:
+            # TurtleScreen(canvas): черепашка малює всередині полотна tkinter
+            size = getattr(cv, '_size', None) or (378, 265)
+            self._w, self._h = int(size[0]), int(size[1])
+            o = getattr(cv, '_o', {}) or {}
+            bg = o.get('bg') or o.get('background')
+            if bg:
+                self._bg = str(bg)
+            _screen[0] = self
+            _B.send('tscreen', w=self._w, h=self._h, bg=self._bg, t=self._title, host=host)
+        else:
+            _B.send('tscreen', w=self._w, h=self._h, bg=self._bg, t=self._title)
 
     # --- вигляд ---
     def setup(self, width=0.5, height=0.75, startx=None, starty=None):
@@ -268,10 +281,7 @@ class _Screen:
         return ['arrow', 'blank', 'circle', 'classic', 'square', 'triangle', 'turtle']
 
     def getcanvas(self):
-        return None
-
-    def cv(self):
-        return None
+        return self._cv
 
 
 TurtleScreen = _Screen
@@ -318,8 +328,8 @@ _B.on('tclick', _on_tclick)
 class Turtle:
     _pen = None
 
-    def __init__(self, shape='classic', undobuffersize=1000, visible=True):
-        self.screen = Screen()
+    def __init__(self, shape='classic', undobuffersize=1000, visible=True, _scr=None):
+        self.screen = _scr or Screen()
         _tid[0] += 1
         self._id = _tid[0]
         self._x = self._y = 0.0
@@ -661,14 +671,28 @@ class Turtle:
     getpen = getturtle
 
     def clone(self):
-        t = Turtle(self._shape, visible=self._vis)
+        t = Turtle(self._shape, visible=self._vis, _scr=self.screen)
         t._x, t._y, t._h = self._x, self._y, self._h
         t._down, t._pc, t._fc, t._w, t._speed, t._stretch = self._down, self._pc, self._fc, self._w, self._speed, self._stretch
         t._state()
         return t
 
 
-RawTurtle = RawPen = Pen = Turtle
+class RawTurtle(Turtle):
+    """RawTurtle(canvas): canvas — це TurtleScreen, Screen() або полотно tkinter.Canvas."""
+
+    def __init__(self, canvas=None, shape='classic', undobuffersize=1000, visible=True):
+        if isinstance(canvas, _Screen):
+            scr = canvas
+        elif canvas is not None and getattr(canvas, '_id', None) is not None:
+            scr = _screen[0] if (_screen[0] is not None and _screen[0]._cv is canvas) else _Screen(canvas)
+        else:
+            scr = None
+        Turtle.__init__(self, shape, undobuffersize, visible, _scr=scr)
+
+
+RawPen = RawTurtle
+Pen = Turtle
 
 
 def _getpen():

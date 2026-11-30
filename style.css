@@ -448,6 +448,7 @@ pre.io{white-space:pre-wrap;font-size:12px;background:var(--cn);margin:4px 0 0}
 .tt{position:relative;display:block}
 .tt canvas{display:block;width:100%;height:100%}
 .tt canvas+canvas{position:absolute;left:0;top:0;pointer-events:none}
+.tk-cv .tt-cv{position:absolute;left:0;top:0;pointer-events:none}
 
 /* ===== уточнення для редактора ===== */
 #out{background:var(--cn)}

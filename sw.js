@@ -2,7 +2,7 @@
    Сторінка: спершу мережа (щоб після оновлення на GitHub учні одразу
    отримали нову версію), без мережі — збережена копія.
    Pyodide і шрифти: з кешу (їхні адреси містять версію й не змінюються). */
-const VERSION = '2026-11-29-ide2';
+const VERSION = '2026-11-30-turtle-canvas';
 // редактор і курси на одному домені — у кожного свій кеш сторінки
 const SCOPE_ID = new URL(self.registration.scope).pathname.replace(/\W+/g, '');
 const SHELL = 'lp-shell-' + SCOPE_ID + '-' + VERSION;   // сторінка, маніфест, іконки
