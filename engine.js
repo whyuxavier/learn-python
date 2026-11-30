@@ -354,7 +354,7 @@ let lastAct=0;
 const PY_HERE=(()=>{try{return localStorage.getItem('lp-pyok')==='1'}catch(e){return false}})();
 function preloadPy(){
  if(py||pyP)return;
- if(PY_HERE){setTimeout(()=>{if(!py&&!pyP)loadPy().catch(()=>{})},150);return}
+ setTimeout(()=>{if(!py&&!pyP)loadPy().catch(()=>{})},PY_HERE?150:600);return;
  const later=()=>setTimeout(attempt,1000),idle=window.requestIdleCallback||(f=>setTimeout(f,50));
  function attempt(){
   if(py||pyP)return;

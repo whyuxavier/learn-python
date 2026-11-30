@@ -841,7 +841,7 @@ $('#hCont').onclick=()=>{showIDE();if(!WS.act&&WS.files.length)openFile(WS.files
  const tc=S.get('tcur',null);if(tc&&TBY[tc]&&!/^#task=/.test(location.hash))openTask(tc,true);
  setSide(sd);closeSideM();
  route();R.ui();
- if(typeof preloadPy==='function'&&(PY_HERE||!$('#ide').hidden))preloadPy();
+ if(typeof preloadPy==='function')preloadPy();
  addEventListener('pointerdown',()=>{if(!$('#ide').hidden)preloadPy()},{once:true});
 })();
 
