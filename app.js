@@ -216,13 +216,13 @@ function uniqueName(n){if(!fileOf(n))return n;const m=/^(.*?)(\.[^.]+)?$/.exec(n
 const PYHINT='Для модулів, які підключаєш через <code>import</code>, пиши назву латиницею без пробілів: <code>game.py</code>, <code>my_module.py</code>. Можна створити й <code>.txt</code>, <code>.csv</code> чи <code>.json</code>.';
 async function newFile(){
  if(shared){toast('Спершу збережи код з посилання у свої файли');return}
- const n=await ask({title:'Новий файл',text:PYHINT,value:uniqueName('main.py'),ok:'Створити',validate:v=>badName(v)});
+ const n=await ask({title:'Новий файл',value:uniqueName('main.py'),ok:'Створити',validate:v=>badName(v)});
  if(!n)return;addFile({n:fixName(n),k:'t',c:WS.files.length?'':'# Моя програма\nprint("Привіт, Python!")\n'});
 }
 function addFile(f,noOpen){WS.files.push(f);save();if(!noOpen){showIDE();openFile(f.n)}else renderFiles()}
 async function renameFile(n){
  n=n||WS.act;const f=fileOf(n);if(!f)return;
- const v=await ask({title:'Перейменувати файл',text:PYHINT,value:n,ok:'Перейменувати',validate:x=>badName(x,n)});
+ const v=await ask({title:'Перейменувати файл',value:n,ok:'Перейменувати',validate:x=>badName(x,n)});
  if(!v)return;const nn=fixName(v);if(nn===n)return;
  flushEd();f.n=nn;WS.open=WS.open.map(x=>x===n?nn:x);if(WS.act===n)WS.act=nn;if(lastPy===n){lastPy=nn;S.set('lastPy',nn)}
  for(const k in tBind)if(tBind[k]===n)tBind[k]=nn;S.set('tbind',tBind);
@@ -330,7 +330,7 @@ async function runCode(){
  R.running=true;R.ui();openCon();
  if(mob())$('#conp').scrollIntoView({block:'nearest',behavior:'smooth'});
  let wait=null;
- if(!py)wait=CON.sys('<span class="spin"></span>Завантаження Python… (лише перший раз)');
+ if(!py)wait=CON.sys('<span class="spin"></span>'+(PY_HERE?'Запуск Python…':'Завантаження Python… (лише перший раз)'));
  try{
   await loadPy();
   if(wait){wait.remove();wait=null}
@@ -418,7 +418,7 @@ replIn.addEventListener('keydown',async e=>{
  replBusy=true;R.ui();
  let wait=null;
  try{
-  if(!py)wait=CON.sys('<span class="spin"></span>Завантаження Python…');
+  if(!py)wait=CON.sys('<span class="spin"></span>'+(PY_HERE?'Запуск Python…':'Завантаження Python…'));
   await loadPy();if(wait){wait.remove();wait=null}
   py.globals.set('_lp_src',rbuf);
   if(line.trim()&&py.runPython('import _lpide\n_lpide.need_more(_lp_src)')){$('#rp').textContent='...';return}
@@ -495,9 +495,9 @@ function renderTaskList(){
  TASKS.forEach(t=>{
   if(tG&&t.g!==tG)return;
   if(q&&!(t.t+' '+t.s+' '+t.mk+' '+t.task).toLowerCase().includes(q))return;
-  if(t.g!==lastG){lastG=t.g;h+='<h3 class="tgh">'+t.g+' клас <span>'+esc(COURSE_T[t.g])+'</span></h3>'}
+  if(t.g!==lastG){lastG=t.g;h+='<h3 class="tgh">'+t.g+' клас</h3>'}
   const k=tKey(t),d=tDone.has(k),b=!!fileOf(tBind[k]);
-  h+='<button class="ti'+(d?' d':b?' b':'')+'" data-k="'+k+'"><b aria-hidden="true">'+(d?'<svg><use href="#i-check"/></svg>':t.n)+'</b><span><span class="tt">'+esc(t.s)+'</span>'+(t.mk?'<small>'+esc(t.mk)+'</small>':'')+'</span></button>';
+  h+='<button class="ti'+(d?' d':b?' b':'')+'" data-k="'+k+'"><b aria-hidden="true">'+(d?'<svg><use href="#i-check"/></svg>':t.n)+'</b><span><span class="tt">'+esc(t.s)+'</span>'+'</span></button>';
  });
  $('#tItems').innerHTML=h||'<p class="hint pad">Нічого не знайдено.</p>';
 }
@@ -590,7 +590,7 @@ function setSide(s,open){
  $$('.st').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.s===s)));
  $('#sFiles').hidden=s!=='files';$('#sTasks').hidden=s!=='tasks';S.set('side',s);
  if(s==='tasks'&&!$('#tList').hidden)renderTaskList();
- if(open)openSideM();
+ if(open){openSideM();if(work.classList.contains('shut'))setShut(false)}
 }
 $('.stabs').onclick=e=>{const b=e.target.closest('.st');if(b)setSide(b.dataset.s,true)};
 function openSideM(){if(!mob())return;$('#side').classList.add('open');$('#sideBtn').setAttribute('aria-expanded','true');$('#scrim').hidden=false}
@@ -709,6 +709,10 @@ function drag(handle,onMove,cursor){
   handle.addEventListener('pointermove',mv);handle.addEventListener('pointerup',up)});
 }
 const work=$('#work');
+/* бічну панель можна повністю сховати; повертає маленька кнопка > посередині */
+function setShut(v){work.classList.toggle('shut',v);$('#sideShow').hidden=!v;S.set('shut',v?1:0)}
+$('#sideHide').onclick=()=>setShut(true);
+$('#sideShow').onclick=()=>setShut(false);
 function setSW(w){w=Math.max(200,Math.min(480,w));work.style.setProperty('--sw',w+'px');S.set('sw',w)}
 function setCH(h){const max=$('.center').getBoundingClientRect().height-140;h=Math.max(90,Math.min(Math.max(120,max),h));work.style.setProperty('--ch',h+'px');S.set('ch',h)}
 drag($('#rzSide'),e=>setSW(e.clientX-work.getBoundingClientRect().left),'col-resize');
@@ -828,6 +832,7 @@ $('#hCont').onclick=()=>{showIDE();if(!WS.act&&WS.files.length)openFile(WS.files
 (async()=>{
  setTheme(S.get('theme','dark'));setFs(fs);syncAC();
  if(S.get('sw',0))work.style.setProperty('--sw',S.get('sw')+'px');
+ if(S.get('shut',0))setShut(true);
  if(S.get('ch',0))work.style.setProperty('--ch',S.get('ch')+'px');
  if(S.get('cshut',false))toggleCon();
  await loadWS();
@@ -836,7 +841,7 @@ $('#hCont').onclick=()=>{showIDE();if(!WS.act&&WS.files.length)openFile(WS.files
  const tc=S.get('tcur',null);if(tc&&TBY[tc]&&!/^#task=/.test(location.hash))openTask(tc,true);
  setSide(sd);closeSideM();
  route();R.ui();
- if(typeof preloadPy==='function'&&!$('#ide').hidden)preloadPy();
+ if(typeof preloadPy==='function'&&(PY_HERE||!$('#ide').hidden))preloadPy();
  addEventListener('pointerdown',()=>{if(!$('#ide').hidden)preloadPy()},{once:true});
 })();
 

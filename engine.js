@@ -351,8 +351,10 @@ const PYO='https://cdn.jsdelivr.net/pyodide/v0.29.3/full/';
 let pyP=null,py=null;
 let lastAct=0;
 ['keydown','pointerdown','wheel','touchstart'].forEach(e=>addEventListener(e,()=>{lastAct=performance.now()},{passive:true,capture:true}));
+const PY_HERE=(()=>{try{return localStorage.getItem('lp-pyok')==='1'}catch(e){return false}})();
 function preloadPy(){
  if(py||pyP)return;
+ if(PY_HERE){setTimeout(()=>{if(!py&&!pyP)loadPy().catch(()=>{})},150);return}
  const later=()=>setTimeout(attempt,1000),idle=window.requestIdleCallback||(f=>setTimeout(f,50));
  function attempt(){
   if(py||pyP)return;
@@ -377,7 +379,8 @@ function loadPy(){
    p.FS.mkdirTree(dir);p.FS.writeFile(path,mods[i]);
   });
   p.runPython("import sys\nsys.path.insert(0,'/home/pyodide/lpmods')\nfor _m in ('tkinter','turtle'):\n    sys.modules.pop(_m,None)\nimport _lpbridge, js\n_lpbridge.init(js.LP)\nimport tkinter, turtle, _lp, _lpide\ndel _m");
-  py=p;return p;
+  py=p;try{localStorage.setItem('lp-pyok','1')}catch(e){}
+  return p;
  });});
  pyP.catch(()=>{pyP=null;modsP=null});
  return pyP;
