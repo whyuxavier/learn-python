@@ -29,6 +29,7 @@ const DB=(()=>{let p=null;
 })();
 let saveT=0,dbOk=true;
 function saveNow(){clearTimeout(saveT);saveT=0;if(shared)return;
+ WS.files.forEach(f=>{if(f&&!f.u)f.u=Date.now()});
  const data={files:WS.files,open:WS.open,act:WS.act};
  const lite=()=>S.set('ws',{files:WS.files.filter(f=>f.k==='t'),open:WS.open,act:WS.act});
  if(!dbOk){lite();return}
@@ -63,7 +64,7 @@ function sync(){gut.scrollTop=ta.scrollTop;hl.scrollTop=ta.scrollTop;hl.scrollLe
  if(errLine){eband.style.display='block';eband.style.height=LH+'px';eband.style.top=(10+(errLine-1)*LH-ta.scrollTop)+'px'}else eband.style.display='none'}
 function setErr(line){errLine=line||0;updateGutter()}
 const scrollMem={};
-function flushEd(){const f=cur();if(f&&f.k==='t'&&!ta.hidden&&f.c!==ta.value){f.c=ta.value}}
+function flushEd(){const f=cur();if(f&&f.k==='t'&&!ta.hidden&&f.c!==ta.value){f.c=ta.value;f.u=Date.now()}}
 function loadEditor(){
  try{AC.hide()}catch(e){}
  const f=cur(),ed=$('#edBox'),view=$('#view'),empty=$('#empty');
@@ -89,7 +90,7 @@ function loadEditor(){
  renderTabs();
 }
 ta.addEventListener('scroll',()=>{sync();const f=cur();if(f)scrollMem[f.n]=ta.scrollTop});
-ta.addEventListener('input',()=>{const f=cur();if(f&&f.k==='t'){f.c=ta.value;save();taskSoon()}errLine=0;updateGutter()});
+ta.addEventListener('input',()=>{const f=cur();if(f&&f.k==='t'){f.c=ta.value;f.u=Date.now();save();taskSoon()}errLine=0;updateGutter()});
 function lineRange(){const v=ta.value,s=ta.selectionStart,en=ta.selectionEnd;const ls=v.lastIndexOf('\n',s-1)+1;const le=v.indexOf('\n',en-(en>s&&v[en-1]==='\n'?1:0));return [ls,le<0?v.length:le]}
 function indentSel(back){
  const v=ta.value,[ls,end]=lineRange(),block=v.slice(ls,end);
@@ -219,7 +220,7 @@ async function newFile(){
  const n=await ask({title:'Новий файл',value:uniqueName('main.py'),ok:'Створити',validate:v=>badName(v)});
  if(!n)return;addFile({n:fixName(n),k:'t',c:WS.files.length?'':'# Моя програма\nprint("Привіт, Python!")\n'});
 }
-function addFile(f,noOpen){WS.files.push(f);save();if(!noOpen){showIDE();openFile(f.n)}else renderFiles()}
+function addFile(f,noOpen){f.u=Date.now();WS.files.push(f);save();if(!noOpen){showIDE();openFile(f.n)}else renderFiles()}
 async function renameFile(n){
  n=n||WS.act;const f=fileOf(n);if(!f)return;
  const v=await ask({title:'Перейменувати файл',value:n,ok:'Перейменувати',validate:x=>badName(x,n)});
@@ -798,10 +799,17 @@ function showIDE(noRoute){
  if(!noRoute&&!/^#(ide|tasks|task=|s=)/.test(location.hash))history.pushState(null,'','#ide');
  loadEditor();requestAnimationFrame(fitAll);
 }
+const kindName=f=>isPy(f)?'Python':isImg(f)?'Зображення':f.k==='t'?'Текст':'Файл';
+const whenTxt=t=>t?new Date(t).toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+function renderHomeFiles(){
+ const list=WS.files.filter(f=>f&&f.n).slice().sort((a,b)=>(b.u||0)-(a.u||0)).slice(0,6);
+ $('#hFiles').hidden=!list.length;
+ $('#hFilesG').innerHTML=list.map(f=>'<button class="fcard" data-hf="'+esc(f.n)+'"><svg><use href="#'+FICON(f)+'"/></svg><span class="fc-n">'+esc(f.n)+'</span><small>'+kindName(f)+(f.u?' · '+whenTxt(f.u):'')+'</small></button>').join('');
+}
 function showHome(){
  if(shared)leaveShared(false);
  closeSideM();$('#ide').hidden=true;$('#home').hidden=false;document.body.classList.remove('in-ide');
- const n=WS.files.length;$('#hCont').hidden=!n;$('#hContT').textContent='Продовжити роботу · '+n+' '+(n%10===1&&n%100!==11?'файл':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'файли':'файлів');
+ renderHomeFiles();const n=WS.files.length;$('#hCont').hidden=!n;$('#hContT').textContent='Продовжити роботу · '+n+' '+(n%10===1&&n%100!==11?'файл':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'файли':'файлів');
 }
 function go(h,replace){
  const u=h?h:location.pathname+location.search;
@@ -827,6 +835,7 @@ $('#hNew').onclick=()=>{showIDE();newFile()};
 $('#hOpen').onclick=()=>pickFiles();
 $('#hTasks').onclick=()=>{go('#tasks')};
 $('#hCont').onclick=()=>{showIDE();if(!WS.act&&WS.files.length)openFile(WS.files[0].n)};
+$('#hFilesG').onclick=e=>{const b=e.target.closest('[data-hf]');if(!b)return;showIDE();openFile(b.dataset.hf)};
 
 /* ---------- запуск застосунку ---------- */
 (async()=>{
