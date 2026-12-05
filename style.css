@@ -462,12 +462,12 @@ pre.io{white-space:pre-wrap;font-size:12px;background:var(--cn);margin:4px 0 0}
 /* сховати бічну панель повністю */
 .stabs{align-items:center}
 .shide{flex:none;width:30px;min-height:30px;height:30px;color:var(--mu)}
-.work.shut{grid-template-columns:0 0 minmax(0,1fr)}
-.work.wg.shut{grid-template-columns:0 0 minmax(0,1fr) minmax(320px,var(--gw,42%))}
-.work.shut .side,.work.shut .rz{visibility:hidden;overflow:hidden;border:0;min-width:0}
-.sshow{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:20;width:22px;height:56px;display:grid;place-items:center;padding:0;border:1px solid var(--bd2);border-left:0;border-radius:0 10px 10px 0;background:var(--pn);color:var(--mu);cursor:pointer;transition:width .18s,color .18s,background .18s}
-.sshow svg{width:16px;height:16px}
-.sshow:hover{width:28px;color:var(--tx);background:var(--bg2,var(--pn))}
+.work.shut{grid-template-columns:30px minmax(0,1fr)}
+.work.wg.shut{grid-template-columns:30px minmax(0,1fr) minmax(320px,var(--gw,42%))}
+.work.shut .side,.work.shut .rz{display:none}
+.sshow{position:relative;width:30px;min-height:0;height:100%;display:flex;align-items:flex-start;justify-content:center;padding:12px 0 0;border:0;border-right:1px solid var(--bd);border-radius:0;background:var(--pn);color:var(--mu);cursor:pointer;transition:color .15s,background .15s}
+.sshow svg{width:18px;height:18px}
+.sshow:hover{color:var(--tx);background:var(--bg2,var(--pn))}
 .sshow[hidden]{display:none}
 /* менше зайвого тексту */
 .drop:not(.big){display:none}
@@ -483,3 +483,9 @@ pre.io{white-space:pre-wrap;font-size:12px;background:var(--cn);margin:4px 0 0}
 .fcard:hover svg{color:var(--ac)}
 .fc-n{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:var(--tx);font-size:14.5px}
 .fcard small{color:var(--mu);font-size:12.5px}
+
+/* курси 7–9 класу в хедері головної */
+.hgr{display:flex;gap:6px;align-items:center}
+.hgr a{padding:7px 12px;border:1px solid var(--bd2);border-radius:999px;background:var(--pn);text-decoration:none;color:var(--tx);font-weight:700;font-size:14px;white-space:nowrap}
+.hgr a:hover{border-color:var(--ac2)}
+@media (max-width:640px){.hgr{gap:4px}.hgr a{padding:6px 9px;font-size:13px}.top .brand b{display:none}}
