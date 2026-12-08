@@ -370,6 +370,7 @@ pre.io{white-space:pre-wrap;font-size:12px;background:var(--cn);margin:4px 0 0}
 #wins:empty{display:none}
 #con{flex:1;margin:0;padding:10px 14px 16px;font:13.5px/1.55 ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;white-space:pre-wrap;word-break:break-word;min-height:90px;outline:0}
 #con .in{color:var(--ac);font-weight:600}
+#con span.out{display:inline;flex:none;min-height:0;max-height:none;overflow:visible;background:none}
 #con .err,#con .warn{color:var(--er)}#con .warn{color:var(--c-x)}
 #con .sys{color:var(--mu)}
 #con input{font:inherit;color:var(--ac);font-weight:600;background:transparent;border:0;border-bottom:1.5px dashed var(--ac);outline:0;padding:0 2px;min-width:8ch;width:calc(100% - 4ch);max-width:36ch}
