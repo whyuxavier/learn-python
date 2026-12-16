@@ -801,15 +801,21 @@ function showIDE(noRoute){
 }
 const kindName=f=>isPy(f)?'Python':isImg(f)?'Зображення':f.k==='t'?'Текст':'Файл';
 const whenTxt=t=>t?new Date(t).toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+const HOME_N=3;let homeAll=false;   // на головній — один рядок із 3 файлів, решта за кнопкою
 function renderHomeFiles(){
- const list=WS.files.filter(f=>f&&f.n).slice().sort((a,b)=>(b.u||0)-(a.u||0)).slice(0,6);
- $('#hFiles').hidden=!list.length;
- $('#hFilesG').innerHTML=list.map(f=>'<button class="fcard" data-hf="'+esc(f.n)+'"><svg><use href="#'+FICON(f)+'"/></svg><span class="fc-n">'+esc(f.n)+'</span><small>'+kindName(f)+(f.u?' · '+whenTxt(f.u):'')+'</small></button>').join('');
+ const all=WS.files.filter(f=>f&&f.n).slice().sort((a,b)=>(b.u||0)-(a.u||0)),more=all.length>HOME_N;
+ if(!more)homeAll=false;
+ $('#hFiles').hidden=!all.length;
+ $('#hFilesG').innerHTML=(homeAll?all:all.slice(0,HOME_N)).map(f=>'<div class="fci"><button class="fcard" data-hf="'+esc(f.n)+'" title="'+esc(f.n)+'"><svg><use href="#'+FICON(f)+'"/></svg><span class="fc-n">'+esc(f.n)+'</span><small><span class="fc-k">'+kindName(f)+(f.u?' · ':'')+'</span>'+whenTxt(f.u)+'</small></button>'+
+  '<button class="ib xs fc-x" data-hd="'+esc(f.n)+'" aria-label="Видалити '+esc(f.n)+'" title="Видалити"><svg><use href="#i-trash"/></svg></button></div>').join('');
+ const b=$('#hMore');b.hidden=!more;b.setAttribute('aria-expanded',homeAll);
+ $('#hMoreT').textContent=homeAll?'Згорнути':'Показати всі · '+all.length;
+ const n=WS.files.length;$('#hCont').hidden=!n;$('#hContT').textContent='Продовжити роботу · '+n+' '+(n%10===1&&n%100!==11?'файл':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'файли':'файлів');
 }
 function showHome(){
  if(shared)leaveShared(false);
  closeSideM();$('#ide').hidden=true;$('#home').hidden=false;document.body.classList.remove('in-ide');
- renderHomeFiles();const n=WS.files.length;$('#hCont').hidden=!n;$('#hContT').textContent='Продовжити роботу · '+n+' '+(n%10===1&&n%100!==11?'файл':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'файли':'файлів');
+ homeAll=false;renderHomeFiles();
 }
 function go(h,replace){
  const u=h?h:location.pathname+location.search;
@@ -835,7 +841,9 @@ $('#hNew').onclick=()=>{showIDE();newFile()};
 $('#hOpen').onclick=()=>pickFiles();
 $('#hTasks').onclick=()=>{go('#tasks')};
 $('#hCont').onclick=()=>{showIDE();if(!WS.act&&WS.files.length)openFile(WS.files[0].n)};
-$('#hFilesG').onclick=e=>{const b=e.target.closest('[data-hf]');if(!b)return;showIDE();openFile(b.dataset.hf)};
+$('#hFilesG').onclick=async e=>{const d=e.target.closest('[data-hd]');if(d){await deleteFile(d.dataset.hd);renderHomeFiles();return}
+ const b=e.target.closest('[data-hf]');if(!b)return;showIDE();openFile(b.dataset.hf)};
+$('#hMore').onclick=()=>{homeAll=!homeAll;renderHomeFiles()};
 
 /* ---------- запуск застосунку ---------- */
 (async()=>{

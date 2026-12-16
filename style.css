@@ -488,13 +488,25 @@ pre.io{white-space:pre-wrap;font-size:12px;background:var(--cn);margin:4px 0 0}
 
 /* картки останніх файлів на головній */
 .fcards{margin-top:18px;max-width:560px}
-.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
-.fcard{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;padding:11px 12px;border:1px solid var(--bd2);border-radius:12px;background:var(--pn);min-width:0;transition:border-color .15s,box-shadow .15s}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fci{position:relative;min-width:0}
+.fcard{width:100%;height:100%;display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;padding:11px 12px;border:1px solid var(--bd2);border-radius:12px;background:var(--pn);min-width:0;transition:border-color .15s,box-shadow .15s}
 .fcard:hover{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}
 .fcard svg{width:20px;height:20px;color:var(--mu)}
 .fcard:hover svg{color:var(--ac)}
 .fc-n{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:var(--tx);font-size:14.5px}
 .fcard small{color:var(--mu);font-size:12.5px}
+.fc-x{position:absolute;top:7px;right:7px;color:var(--mu)}
+.fc-x:hover{color:var(--er);border-color:var(--er)}
+/* кошик — при наведенні чи фокусі; на дотикових екранах видно завжди */
+@media (hover:hover){.fc-x{opacity:0;transition:opacity .15s,color .15s,border-color .15s}.fci:hover .fc-x,.fci:focus-within .fc-x{opacity:1}}
+@media (any-pointer:coarse){.fc-x{opacity:1;width:34px;height:34px;top:3px;right:3px}}
+.fmore{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:8px 4px;border:0;background:none;color:var(--mu);font-weight:700;font-size:14px;cursor:pointer}
+.fmore[hidden]{display:none}
+.fmore:hover{color:var(--ac)}
+.fmore svg{width:16px;height:16px;transition:transform .15s}
+.fmore[aria-expanded=true] svg{transform:rotate(180deg)}
+@media (max-width:640px){.fcard{padding:10px}.fc-k{display:none}.fc-n{font-size:13.5px}.fcard small{font-size:12px}}
 
 /* курси 7–9 класу в хедері головної */
 .hgr{display:flex;gap:6px;align-items:center}
