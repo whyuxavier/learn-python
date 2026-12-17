@@ -2,7 +2,7 @@
    Сторінка: спершу мережа (щоб після оновлення на GitHub учні одразу
    отримали нову версію), без мережі — збережена копія.
    Pyodide і шрифти: з кешу (їхні адреси містять версію й не змінюються). */
-const VERSION = '2026-12-16-home-files';
+const VERSION = '2026-12-17-python-maysternia';
 // редактор і курси на одному домені — у кожного свій кеш сторінки
 const SCOPE_ID = new URL(self.registration.scope).pathname.replace(/\W+/g, '');
 const SHELL = 'lp-shell-' + SCOPE_ID + '-' + VERSION;   // сторінка, маніфест, іконки

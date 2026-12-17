@@ -739,7 +739,7 @@ async function unpack(s){
  return JSON.parse(new TextDecoder().decode(u));
 }
 const shm=$('#shm');let shW='cur';
-const BASE='https://whyuxavier.github.io/learn-python/';
+const BASE='https://whyuxavier.github.io/python-maysternia/';
 async function buildShare(){
  flushEd();const f=cur();
  let list=shW==='cur'?(f&&f.k==='t'?[f]:[]):WS.files.filter(x=>x.k==='t');
